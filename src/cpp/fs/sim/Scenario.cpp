@@ -401,21 +401,6 @@ bool Scenario::isSurrounded(const XYIdx& location) const
 {
   return intensity_->isSurrounded(location);
 }
-#ifdef DEBUG_PROBABILITY
-void saveProbabilities(
-  const string_view dir,
-  const string_view base_name,
-  const vector<ThresholdSize>& thresholds
-)
-{
-  ofstream out{string(dir) + string(base_name) + ".csv"};
-  for (auto v : thresholds)
-  {
-    out << v << '\n';
-  }
-  out.close();
-}
-#endif
 Scenario* Scenario::run(map<DurationSize, shared_ptr<ProbabilityMap>>* probabilities)
 {
   // HACK: resolve once and fail if not set already
@@ -542,15 +527,11 @@ Scenario* Scenario::run(map<DurationSize, shared_ptr<ProbabilityMap>>* probabili
   // nice to have this get output when debugging, but only need it in extreme cases
   if (should_log(logging::level::extensive))
   {
-    saveProbabilities(
-      model().outputDirectory(),
-      std::format("{:03d}_{:06d}_extinction", id(), simulation()),
-      spread_thresholds_by_ros_.probabilities()
+    spread_thresholds_by_ros_.save(
+      model().outputDirectory(), std::format("{:03d}_{:06d}_extinction", id(), simulation())
     );
-    saveProbabilities(
-      model().outputDirectory(),
-      std::format("{:03d}_{:06d}_spread", id(), simulation()),
-      spread_thresholds_by_ros_.probabilities()
+    spread_thresholds_by_ros_.save(
+      model().outputDirectory(), std::format("{:03d}_{:06d}_spread", id(), simulation())
     );
   }
 #endif
