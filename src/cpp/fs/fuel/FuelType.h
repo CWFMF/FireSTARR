@@ -114,13 +114,6 @@ public:
     const RoundedValue& rso
   ) const noexcept = 0;
   /**
-   * \brief Calculate probability of burning [Anderson eq 1]
-   * \param mc_fraction moisture content (% / 100)
-   * \return Calculate probability of burning [Anderson eq 1]
-   */
-  [[nodiscard]] virtual MathSize probabilityPeat(const RoundedValue& mc_fraction
-  ) const noexcept = 0;
-  /**
    * \brief Survival probability calculated using probability of ony survival based on multiple
    * formulae
    * \param wx FwiWeather to calculate survival probability for
@@ -323,11 +316,6 @@ public:
    * \brief Throw a runtime_error
    * \return Throw a runtime_error
    */
-  [[nodiscard]] ThresholdSize probabilityPeat(const RoundedValue&) const noexcept override;
-  /**
-   * \brief Throw a runtime_error
-   * \return Throw a runtime_error
-   */
   [[nodiscard]] ThresholdSize survivalProbability(const FwiWeather&) const noexcept override;
   [[nodiscard]] const FuelType* summer() const noexcept override;
   [[nodiscard]] const FuelType* spring() const noexcept override;
@@ -383,13 +371,6 @@ public:
    */
   [[nodiscard]] MathSize crownFractionBurned(const RoundedValue& rss, const RoundedValue& rso)
     const noexcept override;
-  /**
-   * \brief Calculate probability of burning [Anderson eq 1]
-   * \param mc_fraction moisture content (% / 100)
-   * \return Calculate probability of burning [Anderson eq 1]
-   */
-  [[nodiscard]] ThresholdSize probabilityPeat(const RoundedValue& mc_fraction
-  ) const noexcept override;
   /**
    * \brief Survival probability calculated using probability of ony survival based on multiple
    * formulae

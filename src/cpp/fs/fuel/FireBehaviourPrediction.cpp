@@ -762,10 +762,6 @@ FuelVariable::FuelVariable(
 {
   return spring()->crownFractionBurned(rss, rso);
 }
-[[nodiscard]] MathSize FuelVariable::probabilityPeat(const RoundedValue& mc_fraction) const noexcept
-{
-  return spring()->probabilityPeat(mc_fraction);
-}
 [[nodiscard]] MathSize FuelVariable::survivalProbability(const FwiWeather& wx) const noexcept
 {
   return spring()->survivalProbability(wx);
