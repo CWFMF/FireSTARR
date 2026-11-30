@@ -5,6 +5,7 @@
 #include "../fuel/Survival.h"
 #include "../grid/IntensityMap.h"
 #include "../log/LogPoints.h"
+#include "../probability/Thresholds.h"
 #include "../spread/CellPoints.h"
 #include "../spread/SpreadCache.h"
 #include "../types/Location.h"
@@ -162,7 +163,7 @@ public:
    */
   [[nodiscard]] ThresholdSize extinctionThreshold(const DurationSize time) const
   {
-    return extinction_thresholds_.at(time_index(time - start_day_));
+    return extinction_thresholds_.at(time);
   }
   /**
    * \brief Get spread threshold for given time
@@ -171,7 +172,7 @@ public:
    */
   [[nodiscard]] ThresholdSize spreadThresholdByRos(const DurationSize time) const
   {
-    return spread_thresholds_by_ros_.at(time_index(time - start_day_));
+    return spread_thresholds_by_ros_.at(time);
   }
   /**
    * \brief Whether or not time is after sunrise and before sunset
@@ -409,11 +410,11 @@ protected:
   /**
    * \brief Thresholds used to determine if extinction occurs
    */
-  vector<ThresholdSize> extinction_thresholds_{};
+  probability::Thresholds extinction_thresholds_;
   /**
    * \brief Thresholds used to determine if spread occurs
    */
-  vector<ThresholdSize> spread_thresholds_by_ros_{};
+  probability::Thresholds spread_thresholds_by_ros_;
   /**
    * \brief Current time for this Scenario
    */
