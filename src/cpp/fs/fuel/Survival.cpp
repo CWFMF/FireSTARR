@@ -19,7 +19,7 @@ ThresholdSize probability_peat(
   // Anderson eq 1
   return 1 / (1 + exp(17.047 * mc_fraction / (1 - fi) + const_part));
 }
-ThresholdSize survival_probability(
+ThresholdSize probability_by_moisture(
   const MathSize bulk_density,
   const MathSize inorganic_percent,
   const duff::Duff& duff_ffmc_type,

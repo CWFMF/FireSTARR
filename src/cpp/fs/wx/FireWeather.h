@@ -48,16 +48,6 @@ public:
    */
   [[nodiscard]] FwiWeather at(const DurationSize time) const;
   /**
-   * \brief Probability of survival in given fuel at given time
-   * \param time Time to get survival probability for
-   * \param in_fuel FuelCodeSize of FuelType to use
-   * \return Probability of survival in given fuel at given time
-   */
-  [[nodiscard]] ThresholdSize survivalProbability(
-    const DurationSize time,
-    const FuelCodeSize& in_fuel
-  ) const;
-  /**
    * \brief Minimum date present in FireWeather
    * \return Minimum date present in FireWeather
    */
