@@ -1135,12 +1135,6 @@ public:
   [[nodiscard]] MathSize crownFractionBurned(const RoundedValue& rss, const RoundedValue& rso)
     const noexcept override;
   /**
-   * \brief Calculate probability of burning [Anderson eq 1]
-   * \param mc_fraction moisture content (% / 100)
-   * \return Calculate probability of burning [Anderson eq 1]
-   */
-  [[nodiscard]] MathSize probabilityPeat(const RoundedValue& mc_fraction) const noexcept override;
-  /**
    * \brief Survival probability calculated using probability of ony survival based on multiple
    * formulae
    * \param wx FwiWeather to calculate survival probability for

@@ -60,16 +60,6 @@ public:
     return cfl() > 0 ? max(0.0, 1.0 - exp(-0.230 * (rss - rso))) : 0.0;
   }
   /**
-   * \brief Calculate probability of burning [Anderson eq 1]
-   * \param mc_fraction moisture content (% / 100)
-   * \return Calculate probability of burning [Anderson eq 1]
-   */
-  [[nodiscard]] ThresholdSize probabilityPeat(const RoundedValue& mc_fraction
-  ) const noexcept override
-  {
-    return survival::probability_peat(bulkDensity(), inorganicPercent(), mc_fraction);
-  }
-  /**
    * \brief Survival probability calculated using probability of ony survival based on multiple
    * formulae
    * \param wx FwiWeather to calculate survival probability for

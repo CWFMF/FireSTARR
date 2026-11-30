@@ -508,15 +508,6 @@ int compare_fuel_basic(
   cmp(r, a.cfl(), b.cfl(), "cfl");
   cmp(r, a.canCrown(), b.canCrown(), "canCrown");
   cmp(r, a.cbh(), b.cbh(), "cbh");
-  cmp_range(
-    r,
-    "probabilityPeat()",
-    "mc_fraction",
-    [&](const auto& v) { return a.probabilityPeat(v); },
-    [&](const auto& v) { return b.probabilityPeat(v); },
-    EPSILON,
-    RANGE_MC_FRACTION
-  );
   // ThresholdSize survivalProbability(const FwiWeather& wx) const noexcept
   cmp_range(
     r,

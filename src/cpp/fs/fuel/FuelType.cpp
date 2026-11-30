@@ -132,10 +132,6 @@ MathSize InvalidFuel::crownFractionBurned(const RoundedValue&, const RoundedValu
 {
   return logging::fatal("Invalid fuel type in fuel map");
 }
-MathSize InvalidFuel::probabilityPeat(const RoundedValue&) const noexcept
-{
-  return logging::fatal("Invalid fuel type in fuel map");
-}
 MathSize InvalidFuel::survivalProbability(const FwiWeather&) const noexcept
 {
   return logging::fatal("Invalid fuel type in fuel map");
@@ -169,11 +165,6 @@ FuelBase::FuelBase(
 {
   // can't burn crown if it doesn't exist
   return cfl() > 0 ? max(0.0, 1.0 - exp(-0.230 * (rss - rso))) : 0.0;
-}
-[[nodiscard]] ThresholdSize FuelBase::probabilityPeat(const RoundedValue& mc_fraction
-) const noexcept
-{
-  return probability_peat(bulkDensity(), inorganicPercent(), mc_fraction);
 }
 [[nodiscard]] ThresholdSize FuelBase::survivalProbability(const FwiWeather& wx) const noexcept
 {
