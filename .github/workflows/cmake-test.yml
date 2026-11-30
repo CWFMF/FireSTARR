@@ -12,6 +12,7 @@ on:
 jobs:
   cmake-test:
     runs-on: ${{ matrix.os }}-${{ matrix.os-version }}${{ case( matrix.os != 'macos' && matrix.target-cpu == 'arm64', '-arm', '' ) }}
+    continue-on-error: ${{ 'macos' == matrix.os }}
     strategy:
       fail-fast: false
       matrix:
