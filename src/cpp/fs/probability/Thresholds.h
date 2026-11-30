@@ -19,7 +19,17 @@ public:
   // Threshold for given time
   [[nodiscard]] ThresholdSize at(const DurationSize time) const;
   [[nodiscard]] const vector<ThresholdSize>& probabilities() { return probabilities_; }
-
+#ifdef DEBUG_PROBABILITY
+  void save(const string_view dir, const string_view base_name)
+  {
+    ofstream out{string(dir) + string(base_name) + ".csv"};
+    for (auto v : probabilities_)
+    {
+      out << v << '\n';
+    }
+    out.close();
+  }
+#endif
 private:
   // First day of simulation
   Day start_day_{};
