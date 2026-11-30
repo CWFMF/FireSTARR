@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 #include "Survival.h"
+#include "../sim/Settings.h"
+#include "../util/TimeUtil.h"
 namespace fs::survival
 {
 ThresholdSize probability_peat(
@@ -69,5 +71,37 @@ ThresholdSize probability_by_moisture(
     - (1 - prob_ffmc_peat_weighted) * (1 - prob_ffmc_weighted)
         * ((1 - prob_otway) * RatioAspen + ((1 - prob_weight_ffmc_peat) * RatioHartford + (1 - prob_weight_ffmc) * RatioFrandsen) * ((1 - prob_weight_dmc_peat) * RatioHartford + (1 - prob_weight_dmc) * RatioFrandsen) * RatioFuel);
   return tot_prob;
+}
+SurvivalMap make_survival(const FireWeather& fire_wx)
+{
+  static const auto& settings = fs::settings::instance();
+  static const auto& lookup = settings.fuel_lookup.lookup();
+  const auto& used_fuels = lookup.usedFuels();
+  const auto& weather_by_hour_by_day = fire_wx.getWeather();
+  const auto min_date = fire_wx.minDate();
+  const auto max_date = fire_wx.maxDate();
+  SurvivalMap result{};
+  for (const auto& in_fuel : used_fuels)
+  {
+    const auto code = FuelType::safeCode(in_fuel);
+    if (nullptr != in_fuel && INVALID_FUEL_CODE != code)
+    {
+      auto by_fuel = vector<float>{};
+      by_fuel.resize((static_cast<size_t>(max_date) - min_date + 2) * DAY_HOURS);
+      // calculate the entire stream for this fuel
+      for (auto day = min_date; day <= max_date; ++day)
+      {
+        for (auto h = 0; h < DAY_HOURS; ++h)
+        {
+          const auto wx = weather_by_hour_by_day.at(time_index(day, h, min_date));
+          const auto i = time_index(day, h, min_date);
+          by_fuel.at(i) =
+            static_cast<float>(wx.isNull() ? 0.0 : (in_fuel->survivalProbability(wx)));
+        }
+      }
+      result.at(code) = std::move(by_fuel);
+    }
+  }
+  return result;
 }
 }

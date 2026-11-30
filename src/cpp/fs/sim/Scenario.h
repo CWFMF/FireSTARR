@@ -2,6 +2,7 @@
 #ifndef FS_SCENARIO_H
 #define FS_SCENARIO_H
 #include "../stdafx.h"
+#include "../fuel/Survival.h"
 #include "../grid/IntensityMap.h"
 #include "../log/LogPoints.h"
 #include "../spread/CellPoints.h"
@@ -23,8 +24,6 @@ struct IObserver_deleter
 {
   void operator()(IObserver*) const;
 };
-// use an array instead of a map since number of values is so small and access should be faster
-using SurvivalMap = array<vector<float>, NUMBER_OF_FUELS>;
 /**
  * \brief A single Scenario in an Iteration using a specific FireWeather stream.
  */
@@ -527,7 +526,7 @@ protected:
   /**
    * \brief Probability of survival for fuels fuel at each time
    */
-  SurvivalMap survival_probability_;
+  survival::SurvivalMap survival_probability_;
 };
 }
 #endif
