@@ -2,6 +2,7 @@
 #ifndef FS_SURVIVAL_H
 #define FS_SURVIVAL_H
 #include "../stdafx.h"
+#include "../wx/FireWeather.h"
 #include "../wx/FwiWeather.h"
 #include "Duff.h"
 namespace fs::survival
@@ -32,5 +33,8 @@ static constexpr MathSize DUFF_FFMC_DEPTH = 1.2;
   const MathSize dmc_ratio,
   const FwiWeather& wx
 ) noexcept;
+// use an array instead of a map since number of values is so small and access should be faster
+using SurvivalMap = array<vector<float>, NUMBER_OF_FUELS>;
+SurvivalMap make_survival(const FireWeather& fire_wx);
 }
 #endif
