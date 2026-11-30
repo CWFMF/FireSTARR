@@ -2,6 +2,8 @@
 #ifndef FS_SURVIVAL_H
 #define FS_SURVIVAL_H
 #include "../stdafx.h"
+#include "../grid/Cell.h"
+#include "../probability/Thresholds.h"
 #include "../wx/FireWeather.h"
 #include "../wx/FwiWeather.h"
 #include "Duff.h"
@@ -33,8 +35,30 @@ static constexpr MathSize DUFF_FFMC_DEPTH = 1.2;
   const MathSize dmc_ratio,
   const FwiWeather& wx
 ) noexcept;
-// use an array instead of a map since number of values is so small and access should be faster
-using SurvivalMap = array<vector<float>, NUMBER_OF_FUELS>;
-SurvivalMap make_survival(const FireWeather& fire_wx);
+class Survival
+{
+public:
+  Survival() noexcept = delete;
+  Survival(const ptr<const FireWeather> weather_);
+  /**
+   * \brief Whether or not the fire survives the conditions
+   * \param time Time to use weather from
+   * \param cell Cell to use
+   * \param time_at_location How long the fire has been in that Cell
+   * \return Whether or not the fire survives the conditions
+   */
+  [[nodiscard]] bool survives(
+    const probability::Thresholds& extinction_thresholds,
+    const DurationSize time,
+    const Cell& cell,
+    const DurationSize time_at_location
+  ) const;
+  using SurvivalMap = array<vector<float>, NUMBER_OF_FUELS>;
+
+private:
+  ThresholdSize survival_probability(const DurationSize time, const FuelCodeSize& in_fuel) const;
+  ptr<const FireWeather> weather_{nullptr};
+  SurvivalMap survival_probability_;
+};
 }
 #endif

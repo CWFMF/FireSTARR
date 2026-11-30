@@ -267,7 +267,7 @@ Scenario::Scenario(
     points_log_(
       LogPoints{model_->outputDirectory(), settings::instance().save_points, id_, start_time_}
     ),
-    survival_probability_{survival::make_survival(*weather_)}
+    survival_probability_{weather_}
 {
   const auto wx = weather_->at(start_time_);
   logging::check_fatal(
@@ -323,6 +323,14 @@ FileList Scenario::saveIntensity(const string_view output_directory, const strin
   return intensity_->save(output_directory, base_name);
 }
 bool Scenario::ran() const noexcept { return ran_; }
+[[nodiscard]] bool Scenario::survives(
+  const DurationSize time,
+  const Cell& cell,
+  const DurationSize time_at_location
+) const
+{
+  return survival_probability_.survives(extinction_thresholds_, time, cell, time_at_location);
+}
 Scenario::Scenario(Scenario&& rhs) noexcept
   : observers_(std::move(rhs.observers_)), save_points_(std::move(rhs.save_points_)),
     extinction_thresholds_(std::move(rhs.extinction_thresholds_)),

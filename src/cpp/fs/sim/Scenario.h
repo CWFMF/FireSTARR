@@ -286,12 +286,6 @@ public:
    * \return Whether or not this Scenario has run already
    */
   [[nodiscard]] bool ran() const noexcept;
-  ThresholdSize survival_probability(const DurationSize time, const FuelCodeSize& in_fuel) const
-  {
-    return static_cast<ThresholdSize>(
-      survival_probability_.at(in_fuel).at(time_index(time, weather_->minDate()))
-    );
-  }
   /**
    * \brief Whether or not the fire survives the conditions
    * \param time Time to use weather from
@@ -303,43 +297,7 @@ public:
     const DurationSize time,
     const Cell& cell,
     const DurationSize time_at_location
-  ) const
-  {
-    // HACK: resolve once and fail if not set already
-    static const auto& settings = fs::settings::instance();
-    if (settings.deterministic)
-    {
-      // always survive if deterministic
-      return true;
-    }
-    try
-    {
-      const auto fire_wx = weather_;
-      const auto wx = fire_wx->at(time);
-      // use Mike's table
-      // days at location     equivalent DMC
-      //                *     54.40794725611335
-      //                5     49.77788646253319
-      //                4     45.15330890865478
-      //                3     40.184467357005346
-      //                2     35.025698388961054
-      //                1     15.049926856936347
-      const auto mc = wx.mcDmcPct();
-      if (100 > mc || (109 >= mc && 5 > time_at_location) || (119 >= mc && 4 > time_at_location)
-          || (131 >= mc && 3 > time_at_location) || (145 >= mc && 2 > time_at_location)
-          || (218 >= mc && 1 > time_at_location))
-      {
-        return true;
-      }
-      // we can look by fuel type because the entire landscape shares the weather
-      return extinctionThreshold(time) < survival_probability(time, cell.fuelCode());
-    }
-    catch (const std::out_of_range&)
-    {
-      // no weather, so don't survive
-      return false;
-    }
-  }
+  ) const;
   /**
    * \brief List of what times the simulation will save
    * \return List of what times the simulation will save
@@ -527,7 +485,7 @@ protected:
   /**
    * \brief Probability of survival for fuels fuel at each time
    */
-  survival::SurvivalMap survival_probability_;
+  survival::Survival survival_probability_;
 };
 }
 #endif
