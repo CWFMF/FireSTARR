@@ -177,7 +177,7 @@ FuelBase::FuelBase(
 }
 [[nodiscard]] ThresholdSize FuelBase::survivalProbability(const FwiWeather& wx) const noexcept
 {
-  return survival_probability(
+  return survival::probability_by_moisture(
     bulkDensity(), inorganicPercent(), *duffFfmcType(), *duffDmcType(), dmcRatio(), wx
   );
 }

@@ -11,8 +11,6 @@ using fs::duff::Duff;
 using fs::fuel::FuelType;
 using fs::fuel::InvalidFuel;
 using fs::fuel::simplify_fuel_name;
-using fs::survival::probability_peat;
-using fs::survival::survival_probability;
 /**
  * \brief Base class for all FuelTypes.
  * \tparam BulkDensity Duff Bulk Density (kg/m^3) [Anderson table 1] * 1000
@@ -69,7 +67,7 @@ public:
   [[nodiscard]] ThresholdSize probabilityPeat(const RoundedValue& mc_fraction
   ) const noexcept override
   {
-    return probability_peat(bulkDensity(), inorganicPercent(), mc_fraction);
+    return survival::probability_peat(bulkDensity(), inorganicPercent(), mc_fraction);
   }
   /**
    * \brief Survival probability calculated using probability of ony survival based on multiple
@@ -79,7 +77,7 @@ public:
    */
   [[nodiscard]] ThresholdSize survivalProbability(const FwiWeather& wx) const noexcept override
   {
-    return survival_probability(
+    return survival::probability_by_moisture(
       bulkDensity(), inorganicPercent(), *duffFfmcType(), *duffDmcType(), dmcRatio(), wx
     );
   }

@@ -286,7 +286,7 @@ public:
    * \return Whether or not this Scenario has run already
    */
   [[nodiscard]] bool ran() const noexcept;
-  ThresholdSize survivalProbability(const DurationSize time, const FuelCodeSize& in_fuel) const
+  ThresholdSize survival_probability(const DurationSize time, const FuelCodeSize& in_fuel) const
   {
     return static_cast<ThresholdSize>(
       survival_probability_.at(in_fuel).at(time_index(time, weather_->minDate()))
@@ -332,7 +332,7 @@ public:
         return true;
       }
       // we can look by fuel type because the entire landscape shares the weather
-      return extinctionThreshold(time) < survivalProbability(time, cell.fuelCode());
+      return extinctionThreshold(time) < survival_probability(time, cell.fuelCode());
     }
     catch (const std::out_of_range&)
     {

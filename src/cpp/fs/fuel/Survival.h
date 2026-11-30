@@ -24,7 +24,7 @@ static constexpr MathSize DUFF_FFMC_DEPTH = 1.2;
  * \param wx FwiWeather to calculate survival probability for
  * \return Chance of survival (% / 100)
  */
-[[nodiscard]] ThresholdSize survival_probability(
+[[nodiscard]] ThresholdSize probability_by_moisture(
   const MathSize bulk_density,
   const MathSize inorganic_percent,
   const duff::Duff& duff_ffmc_type,
