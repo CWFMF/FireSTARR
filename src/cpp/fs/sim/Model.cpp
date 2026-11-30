@@ -4,12 +4,12 @@
 #include "../grid/Perimeter.h"
 #include "../grid/ProbabilityMap.h"
 #include "../log/Log.h"
+#include "../probability/rng.h"
 #include "../types/Location.h"
 #include "../util/TimeUtil.h"
 #include "../wx/FireWeather.h"
 #include "../wx/Input.h"
 #include "Observer.h"
-#include "rng.h"
 #include "Scenario.h"
 #include "Settings.h"
 namespace fs
@@ -859,7 +859,7 @@ map<DurationSize, shared_ptr<ProbabilityMap>> Model::runIterations(
   const Day start_day
 )
 {
-  using rng::make_seed;
+  using probability::make_seed;
   if (starts_.empty())
   {
     logging::warning("No start locations so not running");

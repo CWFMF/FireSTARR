@@ -36,7 +36,6 @@ using fs::SlopeSize;
 using fs::Speed;
 using fs::StartPoint;
 using fs::Temperature;
-using fs::ThresholdSize;
 using fs::Wind;
 int main(const int argc, const char* const argv[])
 {

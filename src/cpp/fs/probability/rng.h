@@ -2,8 +2,8 @@
 #ifndef FS_RNG_H
 #define FS_RNG_H
 #include "../stdafx.h"
-#include "StartPoint.h"
-namespace fs::rng
+#include "../sim/StartPoint.h"
+namespace fs::probability
 {
 /*!
  * \page probability Probability of events
