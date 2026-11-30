@@ -8,12 +8,12 @@
 #include "../grid/Perimeter.h"
 #include "../grid/ProbabilityMap.h"
 #include "../log/Log.h"
+#include "../probability/rng.h"
 #include "../spread/CellPoints.h"
 #include "../spread/FireSpread.h"
 #include "../spread/PointSpread.h"
 #include "../types/Location.h"
 #include "Observer.h"
-#include "rng.h"
 #include "Settings.h"
 namespace fs
 {
@@ -136,11 +136,11 @@ Scenario* Scenario::reset(
   // if these are null then all probability thresholds remain 0
   if (nullptr != mt_extinction)
   {
-    rng::make_threshold(&extinction_thresholds_, mt_extinction, start_day_, last_date_);
+    probability::make_threshold(&extinction_thresholds_, mt_extinction, start_day_, last_date_);
   }
   if (nullptr != mt_spread)
   {
-    rng::make_threshold(
+    probability::make_threshold(
       &spread_thresholds_by_ros_,
       mt_spread,
       start_day_,

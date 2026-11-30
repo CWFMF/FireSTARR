@@ -1,15 +1,15 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 #include "fs/stdafx.h"
 #include "fs/log/Log.h"
+#include "fs/probability/rng.h"
 #include "fs/sim/ArgumentParser.h"
-#include "fs/sim/rng.h"
 #include "fs/sim/StartPoint.h"
 #include "fs/unstable.h"
 namespace fs::testing
 {
 int test_rng(const int argc, const char* const argv[])
 {
-  using namespace rng;
+  using namespace probability;
   std::ignore = argc;
   std::ignore = argv;
   const StartPoint start_point{50, -115};
