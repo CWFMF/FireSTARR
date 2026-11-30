@@ -72,6 +72,8 @@ ThresholdSize probability_by_moisture(
         * ((1 - prob_otway) * RatioAspen + ((1 - prob_weight_ffmc_peat) * RatioHartford + (1 - prob_weight_ffmc) * RatioFrandsen) * ((1 - prob_weight_dmc_peat) * RatioHartford + (1 - prob_weight_dmc) * RatioFrandsen) * RatioFuel);
   return tot_prob;
 }
+using SurvivalMap = Survival::SurvivalMap;
+// use an array instead of a map since number of values is so small and access should be faster
 SurvivalMap make_survival(const FireWeather& fire_wx)
 {
   static const auto& settings = fs::settings::instance();
@@ -103,5 +105,68 @@ SurvivalMap make_survival(const FireWeather& fire_wx)
     }
   }
   return result;
+}
+Survival::Survival(const ptr<const FireWeather> fire_wx)
+  : weather_{fire_wx}, survival_probability_{make_survival(*fire_wx)}
+{ }
+ThresholdSize Survival::survival_probability(const DurationSize time, const FuelCodeSize& in_fuel)
+  const
+{
+  return static_cast<ThresholdSize>(
+    survival_probability_.at(in_fuel).at(time_index(time, weather_->minDate()))
+  );
+}
+/**
+ * \brief Whether or not the fire survives the conditions
+ * \param time Time to use weather from
+ * \param cell Cell to use
+ * \param time_at_location How long the fire has been in that Cell
+ * \return Whether or not the fire survives the conditions
+ */
+[[nodiscard]] bool Survival::survives(
+  const probability::Thresholds& extinction_thresholds,
+  const DurationSize time,
+  const Cell& cell,
+  const DurationSize time_at_location
+) const
+{
+  // HACK: resolve once and fail if not set already
+  static const auto& settings = fs::settings::instance();
+  if (settings.deterministic)
+  {
+    // always survive if deterministic
+    return true;
+  }
+  try
+  {
+    const auto fire_wx = weather_;
+    if (nullptr == fire_wx)
+    {
+      return false;
+    }
+    const auto wx = fire_wx->at(time);
+    // use Mike's table
+    // days at location     equivalent DMC
+    //                *     54.40794725611335
+    //                5     49.77788646253319
+    //                4     45.15330890865478
+    //                3     40.184467357005346
+    //                2     35.025698388961054
+    //                1     15.049926856936347
+    const auto mc = wx.mcDmcPct();
+    if (100 > mc || (109 >= mc && 5 > time_at_location) || (119 >= mc && 4 > time_at_location)
+        || (131 >= mc && 3 > time_at_location) || (145 >= mc && 2 > time_at_location)
+        || (218 >= mc && 1 > time_at_location))
+    {
+      return true;
+    }
+    // we can look by fuel type because the entire landscape shares the weather
+    return extinction_thresholds.at(time) < survival_probability(time, cell.fuelCode());
+  }
+  catch (const std::out_of_range&)
+  {
+    // no weather, so don't survive
+    return false;
+  }
 }
 }
