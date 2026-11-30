@@ -8,7 +8,6 @@
 #include "../grid/Perimeter.h"
 #include "../grid/ProbabilityMap.h"
 #include "../log/Log.h"
-#include "../probability/rng.h"
 #include "../spread/CellPoints.h"
 #include "../spread/FireSpread.h"
 #include "../spread/PointSpread.h"
@@ -128,26 +127,11 @@ Scenario* Scenario::reset(
   final_sizes_ = final_sizes;
   ran_ = false;
   // track this here because reset is always called before use
-  // HACK: +2 so there's something there if we land exactly on the end date
-  const auto num = (static_cast<size_t>(last_date_) - start_day_ + 2) * DAY_HOURS;
   clear();
-  extinction_thresholds_.resize(num);
-  spread_thresholds_by_ros_.resize(num);
-  // if these are null then all probability thresholds remain 0
-  if (nullptr != mt_extinction)
-  {
-    probability::make_threshold(&extinction_thresholds_, mt_extinction, start_day_, last_date_);
-  }
-  if (nullptr != mt_spread)
-  {
-    probability::make_threshold(
-      &spread_thresholds_by_ros_,
-      mt_spread,
-      start_day_,
-      last_date_,
-      &SpreadInfo::calculateRosFromThreshold
-    );
-  }
+  extinction_thresholds_.make_threshold(mt_extinction, start_day_, last_date_);
+  spread_thresholds_by_ros_.make_threshold(
+    mt_spread, start_day_, last_date_, &SpreadInfo::calculateRosFromThreshold
+  );
   for (const auto& o : observers_)
   {
     o->reset();
@@ -421,7 +405,7 @@ bool Scenario::isSurrounded(const XYIdx& location) const
 void saveProbabilities(
   const string_view dir,
   const string_view base_name,
-  vector<ThresholdSize>& thresholds
+  const vector<ThresholdSize>& thresholds
 )
 {
   ofstream out{string(dir) + string(base_name) + ".csv"};
@@ -561,12 +545,12 @@ Scenario* Scenario::run(map<DurationSize, shared_ptr<ProbabilityMap>>* probabili
     saveProbabilities(
       model().outputDirectory(),
       std::format("{:03d}_{:06d}_extinction", id(), simulation()),
-      extinction_thresholds_
+      spread_thresholds_by_ros_.probabilities()
     );
     saveProbabilities(
       model().outputDirectory(),
       std::format("{:03d}_{:06d}_spread", id(), simulation()),
-      spread_thresholds_by_ros_
+      spread_thresholds_by_ros_.probabilities()
     );
   }
 #endif
