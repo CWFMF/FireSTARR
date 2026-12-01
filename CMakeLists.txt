@@ -203,7 +203,10 @@ endfunction()
 
 add_bin(${PROJECT_NAME})
 
-foreach(bin test_duff test_fwi test_fbp test_rng)
+# create test target for every file in directory
+file(GLOB FILES_TEST_ROOT_CPP ${DIR_SRC_TEST_ROOT}/*.cpp)
+foreach(bin ${FILES_TEST_ROOT_CPP})
+  string(REGEX REPLACE ".*\/([^/]+)\.cpp$" "\\1" bin "${bin}")
   add_bin(${bin})
 endforeach()
 
