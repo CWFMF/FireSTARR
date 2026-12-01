@@ -2,9 +2,8 @@
 #include "../fs/stdafx.h"
 #include "../fs/log/Log.h"
 #include "../fs/probability/rng.h"
-#include "../fs/sim/ArgumentParser.h"
 #include "../fs/sim/StartPoint.h"
-#include "../fs/unstable.h"
+#include "common/test.h"
 namespace fs::testing
 {
 int test_rng(const int argc, const char* const argv[])
@@ -145,13 +144,4 @@ int test_rng(const int argc, const char* const argv[])
   return 0;
 }
 }
-int main(const int argc, const char* const argv[])
-{
-  setfperrors();
-  using namespace fs::settings;
-  constexpr auto fct_main = fs::testing::test_rng;
-  static const Usage USAGE_TEST{"Run tests and exit", ""};
-  SettingsArgumentParser parser{USAGE_TEST, argc, argv, PositionalArgumentsRequired::NotRequired};
-  parser.parse_args();
-  exit(fct_main(argc, argv));
-}
+int main(const int argc, const char* const argv[]) { exit(call_main(test_rng, argc, argv)); }
