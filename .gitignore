@@ -20,5 +20,5 @@ grid
 sims
 proj.db
 VERSION
-!src
+!src/**
 !test/output
