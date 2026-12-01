@@ -130,7 +130,7 @@ enable_testing()
 
 add_subdirectory(${DIR_SRC}/fs)
 
-foreach(bin ${PROJECT_NAME} test_duff test_fwi test_fbp test_rng)
+function(add_bin bin)
   message("Adding binary for ${bin}")
   set(DIR_SRC_TEST ${CMAKE_CURRENT_SOURCE_DIR}/src/cpp/${bin})
   file(GLOB FILES_TEST_CPP ${DIR_SRC_TEST}/*.cpp)
@@ -196,8 +196,12 @@ endif()
     set_tests_properties(${bin}
       PROPERTIES FIXTURES_REQUIRED ${bin}_fixture)
   endif()
-endforeach()
+endfunction()
 
+add_bin(${PROJECT_NAME})
+foreach(bin test_duff test_fwi test_fbp test_rng)
+  add_bin(${bin})
+endforeach()
 
 # HACK: find first copy of proj.db and copy to same directory as binary
 file(GLOB_RECURSE PROJ_DBS ${CMAKE_BINARY_DIR} proj.db)
