@@ -474,29 +474,26 @@ int compare_fuel_basic(
     )
   );
 }
-vector<int> find_nd_values()
-{
+static constexpr MathSize BOUNDS_CANADA_LAT_MIN = 41;
+static constexpr MathSize BOUNDS_CANADA_LAT_MAX = 84;
+static constexpr MathSize BOUNDS_CANADA_LON_MIN = -141;
+static constexpr MathSize BOUNDS_CANADA_LON_MAX = -52;
+// FIX: use some weird increments to do less but not always have __.0
+static constexpr MathSize DEGREE_INCREMENT = 0.7;
+// static constexpr MathSize ELEVATION_CANADA_MAX = 5959;
+static constexpr MathSize ELEVATION_EARTH_MIN = -418;
+static constexpr MathSize ELEVATION_EARTH_MAX = 8848;
+static constexpr MathSize ELEVATION_INCREMENT = 113;
+// - nd for different latitudes
+//   - elevation 0
+// static const auto latitudes = range(-90.0, 90.0, DEGREE_INCREMENT);
+static const auto latitudes = range(BOUNDS_CANADA_LAT_MIN, BOUNDS_CANADA_LAT_MAX, DEGREE_INCREMENT);
+// static const auto longitudes = range(-180.0, 180.0, DEGREE_INCREMENT);
+static const auto longitudes =
+  range(BOUNDS_CANADA_LON_MIN, BOUNDS_CANADA_LON_MAX, DEGREE_INCREMENT);
+static const auto elevations = range(ELEVATION_EARTH_MIN, ELEVATION_EARTH_MAX, ELEVATION_INCREMENT);
+static const auto use_nd_values = []() {
   using namespace fs::fuelold;
-  // CHECK: FIX: how are nd values 400+?
-  set<int> nd_ref_values{};
-  set<int> nd_values{};
-  static constexpr MathSize BOUNDS_CANADA_LAT_MIN = 41;
-  static constexpr MathSize BOUNDS_CANADA_LAT_MAX = 84;
-  static constexpr MathSize BOUNDS_CANADA_LON_MIN = -141;
-  static constexpr MathSize BOUNDS_CANADA_LON_MAX = -52;
-  // FIX: use some weird increments to do less but not always have __.0
-  static constexpr MathSize DEGREE_INCREMENT = 0.7;
-  // static constexpr MathSize ELEVATION_CANADA_MAX = 5959;
-  static constexpr MathSize ELEVATION_EARTH_MIN = -418;
-  static constexpr MathSize ELEVATION_EARTH_MAX = 8848;
-  static constexpr MathSize ELEVATION_INCREMENT = 113;
-  // - nd for different latitudes
-  //   - elevation 0
-  // const auto latitudes = range(-90.0, 90.0, DEGREE_INCREMENT);
-  const auto latitudes = range(BOUNDS_CANADA_LAT_MIN, BOUNDS_CANADA_LAT_MAX, DEGREE_INCREMENT);
-  // const auto longitudes = range(-180.0, 180.0, DEGREE_INCREMENT);
-  const auto longitudes = range(BOUNDS_CANADA_LON_MIN, BOUNDS_CANADA_LON_MAX, DEGREE_INCREMENT);
-  const auto elevations = range(ELEVATION_EARTH_MIN, ELEVATION_EARTH_MAX, ELEVATION_INCREMENT);
   logging::info(
     "Checking ({:d} latitudes X {:d} longitudes X {:d} elevations) = {:d} combinations",
     latitudes.size(),
@@ -504,42 +501,54 @@ vector<int> find_nd_values()
     elevations.size(),
     latitudes.size() * longitudes.size() * elevations.size()
   );
-  for (auto latitude : latitudes)
-  {
-    for (auto longitude : longitudes)
+  // CHECK: FIX: how are nd values 400+?
+  static const auto nd_ref_values = [&]() {
+    set<int> values{};
+    for (auto latitude : latitudes)
     {
-      for (auto elevation : elevations)
+      for (auto longitude : longitudes)
       {
-        const Point pt{latitude, longitude};
-        const auto nd_ref = calculate_nd_ref_for_point(static_cast<int>(elevation), pt);
-        nd_ref_values.emplace(nd_ref);
-        logging::verbose(
-          "now have {:d} values for nd: {}, {:0.100g} gives nd_ref {:d}",
-          nd_ref_values.size(),
-          pt,
-          elevation,
-          nd_ref
-        );
+        for (auto elevation : elevations)
+        {
+          const Point pt{latitude, longitude};
+          const auto nd_ref = calculate_nd_ref_for_point(static_cast<int>(elevation), pt);
+          values.emplace(nd_ref);
+          logging::verbose(
+            "now have {:d} values for nd: {}, {:0.100g} gives nd_ref {:d}",
+            values.size(),
+            pt,
+            elevation,
+            nd_ref
+          );
+        }
       }
     }
-  }
-  for (int day : range_int(0, 366, 1))
-  {
-    for (auto nd_ref : nd_ref_values)
+    return values;
+  }();
+  static const auto nd_values = [&]() {
+    set<int> values{};
+    for (int day : range_int(0, 366, 1))
     {
-      logging::verbose("jd {:d}", day);
-      // from calculate_nd_for_point(const Day day, const int elevation, const Point& point)
-      const auto nd = static_cast<int>(abs(day - nd_ref));
-      nd_values.emplace(nd);
+      for (auto nd_ref : nd_ref_values)
+      {
+        logging::verbose("jd {:d}", day);
+        // from calculate_nd_for_point(const Day day, const int elevation, const Point& point)
+        const auto nd = static_cast<int>(abs(day - nd_ref));
+        values.emplace(nd);
+      }
     }
-  }
-  auto min_nd = std::numeric_limits<int>::max();
-  auto max_nd = std::numeric_limits<int>::min();
-  for (auto nd : nd_values)
-  {
-    min_nd = min(min_nd, nd);
-    max_nd = max(max_nd, nd);
-  }
+    return values;
+  }();
+  static const auto [min_nd, max_nd] = [&]() {
+    auto min_nd = std::numeric_limits<int>::max();
+    auto max_nd = std::numeric_limits<int>::min();
+    for (auto nd : nd_values)
+    {
+      min_nd = min(min_nd, nd);
+      max_nd = max(max_nd, nd);
+    }
+    return std::pair{min_nd, max_nd};
+  }();
   const bool is_consecutive{static_cast<size_t>(max_nd - min_nd + 1) == nd_values.size()};
   logging::info(
     "Have {:d} nd values between {:d} and {:d} that are {:s}",
@@ -549,19 +558,26 @@ vector<int> find_nd_values()
     is_consecutive ? "consecutive" : "non-consecutive"
   );
   // pick every Nth item
-  vector<int> result{};
-  constexpr auto N = 3;
-  size_t i = 0;
-  for (auto v : nd_values)
-  {
-    if (0 == (i % N))
+  static const auto subset = [&]() {
+    vector<int> result{};
+    constexpr auto N = 3;
+    size_t i = 0;
+    for (auto v : nd_values)
     {
-      result.emplace_back(v);
+      if (0 == (i % N))
+      {
+        result.emplace_back(v);
+      }
+      ++i;
     }
-    ++i;
-  }
-  return result;
-}
+    return result;
+  }();
+  return subset;
+}();
+const FuelCompareOptions FUEL_COMPARE_GRASS{
+  .nd_values = use_nd_values,
+  .dc_values = DC_VALUES_GRASS
+};
 int compare_fuel_valid_by_name(const string name, const char* msg)
 {
   auto [f_a, f_b] = by_name(name);
