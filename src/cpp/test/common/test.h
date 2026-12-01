@@ -3,8 +3,8 @@
 #define FS_TEST_H
 #include <concepts>
 #include <numeric>
-#include "../fs/log/Log.h"
-#include "../fs/unstable.h"
+#include "../../fs/log/Log.h"
+#include "../../fs/unstable.h"
 namespace fs::testing
 {
 inline int first_non_zero(const int a, const int b)

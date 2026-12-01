@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 #include "test.h"
-#include "../fs/fuel/Duff.h"
-#include "../fs/log/Log.h"
+#include "../../fs/fuel/Duff.h"
+#include "../../fs/log/Log.h"
 #include "DuffOld.h"
 namespace fs::testing
 {
