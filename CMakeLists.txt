@@ -136,7 +136,9 @@ function(add_bin bin)
   message("Adding binary for ${bin}")
   # HACK: put actual tests in test folder but use same function for main binary
   if(${bin} MATCHES "^test_*")
-    set(DIR_SRC_TEST ${DIR_SRC_TEST_ROOT}/${bin})
+    # use front of file name to determine files to include
+    string(REGEX REPLACE "^test_([^_]*).*$" "\\1" bin_root "${bin}")
+    set(DIR_SRC_TEST ${DIR_SRC_TEST_ROOT}/${bin_root})
     file(GLOB FILES_TEST_CPP ${DIR_SRC_TEST}/*.cpp)
     # include test folder for common code
     file(GLOB FILES_TEST_COMMON_CPP ${DIR_SRC_TEST_COMMON}/*.cpp)

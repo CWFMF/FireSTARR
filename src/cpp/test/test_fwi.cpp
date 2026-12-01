@@ -5,7 +5,7 @@
 #include "../fs/wx/FwiReference.h"
 #include "../fs/wx/WeatherIndices.h"
 #include "common/test.h"
-#include "test_fwi/FwiOld.h"
+#include "fwi/FwiOld.h"
 namespace fs::testing
 {
 // https://publications.gc.ca/collections/collection_2016/rncan-nrcan/Fo133-1-424-eng.pdf
