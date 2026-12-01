@@ -50,7 +50,7 @@ template <typename... Args>
 [[nodiscard]] inline string output_no_check(
   logging::level log_level,
   std::format_string<Args...> format,
-  Args&&... args
+  Args... args
 ) DEBUG_NOEXCEPT_OFF
 {
   return output_no_check(log_level, std::format(format, std::forward<Args>(args)...));
@@ -59,7 +59,7 @@ template <typename... Args>
 [[nodiscard]] inline string output(
   logging::level log_level,
   std::format_string<Args...> format,
-  Args&&... args
+  Args... args
 ) DEBUG_NOEXCEPT_OFF
 {
   if (should_not_log(log_level))
@@ -69,42 +69,42 @@ template <typename... Args>
   return output_no_check(log_level, format, std::forward<Args>(args)...);
 }
 template <typename... Args>
-inline void extensive(std::format_string<Args...> format, Args&&... args) DEBUG_NOEXCEPT_OFF
+inline void extensive(std::format_string<Args...> format, Args... args) DEBUG_NOEXCEPT_OFF
 {
   std::ignore = output(logging::level::extensive, format, std::forward<Args>(args)...);
 }
 template <typename... Args>
-inline void verbose(std::format_string<Args...> format, Args&&... args) DEBUG_NOEXCEPT_OFF
+inline void verbose(std::format_string<Args...> format, Args... args) DEBUG_NOEXCEPT_OFF
 {
   std::ignore = output(logging::level::verbose, format, std::forward<Args>(args)...);
 }
 template <typename... Args>
-inline void debug(std::format_string<Args...> format, Args&&... args) DEBUG_NOEXCEPT_OFF
+inline void debug(std::format_string<Args...> format, Args... args) DEBUG_NOEXCEPT_OFF
 {
   std::ignore = output(logging::level::debug, format, std::forward<Args>(args)...);
 }
 template <typename... Args>
-inline void info(std::format_string<Args...> format, Args&&... args) DEBUG_NOEXCEPT_OFF
+inline void info(std::format_string<Args...> format, Args... args) DEBUG_NOEXCEPT_OFF
 {
   std::ignore = output(logging::level::info, format, std::forward<Args>(args)...);
 }
 template <typename... Args>
-inline void note(std::format_string<Args...> format, Args&&... args) DEBUG_NOEXCEPT_OFF
+inline void note(std::format_string<Args...> format, Args... args) DEBUG_NOEXCEPT_OFF
 {
   std::ignore = output(logging::level::note, format, std::forward<Args>(args)...);
 }
 template <typename... Args>
-inline void warning(std::format_string<Args...> format, Args&&... args) DEBUG_NOEXCEPT_OFF
+inline void warning(std::format_string<Args...> format, Args... args) DEBUG_NOEXCEPT_OFF
 {
   std::ignore = output(logging::level::warning, format, std::forward<Args>(args)...);
 }
 template <typename... Args>
-inline void error(std::format_string<Args...> format, Args&&... args) DEBUG_NOEXCEPT_OFF
+inline void error(std::format_string<Args...> format, Args... args) DEBUG_NOEXCEPT_OFF
 {
   std::ignore = output(logging::level::error, format, std::forward<Args>(args)...);
 }
 template <typename... Args>
-inline int fatal(std::format_string<Args...> format, Args&&... args) DEBUG_NOEXCEPT_OFF
+inline int fatal(std::format_string<Args...> format, Args... args) DEBUG_NOEXCEPT_OFF
 {
   auto msg = output(logging::level::fatal, format, std::forward<Args>(args)...);
 #ifndef NDEBUG
@@ -125,18 +125,15 @@ inline int fatal(const std::exception& ex) DEBUG_NOEXCEPT_OFF
 #endif
 }
 template <typename... Args>
-inline int fatal(const std::exception& ex, std::format_string<Args...> format, Args&&... args)
+inline int fatal(const std::exception& ex, std::format_string<Args...> format, Args... args)
   DEBUG_NOEXCEPT_OFF
 {
   std::ignore = output(logging::level::fatal, format, std::forward<Args>(args)...);
   return fatal(ex);
 }
 template <typename... Args>
-inline constexpr void check_fatal(
-  bool condition,
-  std::format_string<Args...> format,
-  Args&&... args
-) DEBUG_NOEXCEPT_OFF
+inline constexpr void check_fatal(bool condition, std::format_string<Args...> format, Args... args)
+  DEBUG_NOEXCEPT_OFF
 {
   if (!condition)
   {

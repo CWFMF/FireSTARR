@@ -279,7 +279,7 @@ class sp_set : public std::set<shared_ptr<T>, sp_less<T>>
 
 public:
   template <class... Args>
-  auto sp_emplace(Args&&... args)
+  auto sp_emplace(Args... args)
   {
     // make it so emplace will work on object type and not shared_ptr
     return base::emplace(new T(std::forward<Args>(args)...));
