@@ -162,13 +162,13 @@ vector<int> find_nd_values();
 template <class TypeB>
 auto compare_fuel_by_index(const size_t i, const string name)
 {
-  auto [a, b, f_a, f_b] = by_name_i(i, name);
+  auto [f_a, f_b, a, b] = by_name_i(i, name);
   return compare_fuel<TypeB>(name, f_a, f_b);
 }
 template <class TypeB>
 auto compare_fuel_variable_by_index(const size_t i, const string name)
 {
-  auto [a, b, f_a, f_b] = by_name_i(i, name);
+  auto [f_a, f_b, a, b] = by_name_i(i, name);
   return compare_fuel_variable<TypeB>(name, f_a, f_b);
 }
 template <class TypeB>
@@ -179,7 +179,7 @@ auto compare_fuel_by_index_options(
 )
 {
   // HACK: can't get reference properly when options has default value
-  auto [a, b, f_a, f_b] = by_name_i(i, name);
+  auto [f_a, f_b, a, b] = by_name_i(i, name);
   return compare_fuel<TypeB>(name, f_a, f_b, options);
 }
 template <class TypeB>
@@ -190,7 +190,7 @@ auto compare_fuel_variable_by_index_options(
 )
 {
   // HACK: can't get reference properly when options has default value
-  auto [a, b, f_a, f_b] = by_name_i(i, name);
+  auto [f_a, f_b, a, b] = by_name_i(i, name);
   return compare_fuel_variable<TypeB>(name, f_a, f_b, options);
 }
 int compare_fuel_valid_by_index(const size_t i, const string name, const char* msg = "");

@@ -579,7 +579,7 @@ vector<int> find_nd_values()
 }
 int compare_fuel_valid_by_index(const size_t i, const string name, const char* msg)
 {
-  auto [a, b, f_a, f_b] = by_name_i(i, name);
+  auto [f_a, f_b, a, b] = by_name_i(i, name);
   return compare_fuel_valid(name, f_a, f_b, msg);
 }
 int test_fbp()
