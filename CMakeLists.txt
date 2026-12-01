@@ -203,7 +203,6 @@ endfunction()
 
 add_bin(${PROJECT_NAME})
 
-    file(GLOB FILES_TEST_COMMON_CPP ${DIR_SRC_TEST_COMMON}/*.cpp)
 foreach(bin test_duff test_fwi test_fbp test_rng)
   add_bin(${bin})
 endforeach()

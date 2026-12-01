@@ -4,6 +4,8 @@
 #include <concepts>
 #include <numeric>
 #include "../../fs/log/Log.h"
+#include "../../fs/sim/ArgumentParser.h"
+#include "../../fs/sim/Settings.h"
 #include "../../fs/unstable.h"
 namespace fs::testing
 {
@@ -73,5 +75,18 @@ int compare_duff(
 // FIX: this was used to compare to the old template version, but now just
 //      compares each Duff to itself
 int test_duff(const int argc, const char* const argv[]);
+// call all tests in the same manner
+int call_main(auto fct, const int argc, const char* const argv[])
+{
+  setfperrors();
+  using namespace fs::settings;
+  static const Usage USAGE_TEST{"Run tests and exit", ""};
+  SettingsArgumentParser parser{USAGE_TEST, argc, argv, PositionalArgumentsRequired::NotRequired};
+  parser.parse_args();
+  const int result = fct(argc, argv);
+  fs::logging::note("Completed all tests and got code {}", result);
+  return result;
 }
+}
+using namespace fs::testing;
 #endif

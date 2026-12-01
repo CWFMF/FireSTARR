@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 #include "../fs/log/Log.h"
-#include "../fs/sim/ArgumentParser.h"
 #include "../fs/unstable.h"
 #include "../fs/util/Util.h"
 #include "../fs/wx/FwiReference.h"
 #include "../fs/wx/WeatherIndices.h"
+#include "common/test.h"
 #include "test_fwi/FwiOld.h"
 namespace fs::testing
 {
@@ -237,13 +237,4 @@ int test_fwi(const int argc, const char* const argv[])
   return 0;
 }
 }
-int main(const int argc, const char* const argv[])
-{
-  setfperrors();
-  using namespace fs::settings;
-  constexpr auto fct_main = fs::testing::test_fwi;
-  static const Usage USAGE_TEST{"Run tests and exit", ""};
-  SettingsArgumentParser parser{USAGE_TEST, argc, argv, PositionalArgumentsRequired::NotRequired};
-  parser.parse_args();
-  exit(fct_main(argc, argv));
-}
+int main(const int argc, const char* const argv[]) { exit(call_main(test_fwi, argc, argv)); }
