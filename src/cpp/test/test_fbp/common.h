@@ -27,10 +27,7 @@ using fs::fuel::ROSOffset;
 using fs::fuel::StandardFuel;
 // check %, so 1 decimal is fine
 static constexpr auto EPSILON = static_cast<MathSize>(1e-1);
-std::tuple<const FuelType*, const FuelType*, const FuelType*, const FuelType*> by_name_i(
-  const size_t i,
-  const string name
-);
+std::tuple<const FuelType*, const FuelType*> by_name(const string name);
 int do_compare_values(const auto& lhs, const auto& rhs, const char* name);
 int cmp(int& lhs, int rhs);
 int cmp(int& lhs, const std::partial_ordering& rhs);
@@ -160,40 +157,32 @@ auto compare_fuel_variable(
 // static constexpr FuelCompareOptions FUEL_COMPARE_DECIDUOUS{.dc_values = DC_DEFAULT_SINGLE};
 vector<int> find_nd_values();
 template <class TypeB>
-auto compare_fuel_by_index(const size_t i, const string name)
+auto compare_fuel_by_name(const string name)
 {
-  auto [f_a, f_b, a, b] = by_name_i(i, name);
+  auto [f_a, f_b] = by_name(name);
   return compare_fuel<TypeB>(name, f_a, f_b);
 }
 template <class TypeB>
-auto compare_fuel_variable_by_index(const size_t i, const string name)
+auto compare_fuel_variable_by_name(const string name)
 {
-  auto [f_a, f_b, a, b] = by_name_i(i, name);
+  auto [f_a, f_b] = by_name(name);
   return compare_fuel_variable<TypeB>(name, f_a, f_b);
 }
 template <class TypeB>
-auto compare_fuel_by_index_options(
-  const size_t i,
-  const string name,
-  const FuelCompareOptions options
-)
+auto compare_fuel_by_name_options(const string name, const FuelCompareOptions options)
 {
   // HACK: can't get reference properly when options has default value
-  auto [f_a, f_b, a, b] = by_name_i(i, name);
+  auto [f_a, f_b] = by_name(name);
   return compare_fuel<TypeB>(name, f_a, f_b, options);
 }
 template <class TypeB>
-auto compare_fuel_variable_by_index_options(
-  const size_t i,
-  const string name,
-  const FuelCompareOptions options
-)
+auto compare_fuel_variable_by_name_options(const string name, const FuelCompareOptions options)
 {
   // HACK: can't get reference properly when options has default value
-  auto [f_a, f_b, a, b] = by_name_i(i, name);
+  auto [f_a, f_b] = by_name(name);
   return compare_fuel_variable<TypeB>(name, f_a, f_b, options);
 }
-int compare_fuel_valid_by_index(const size_t i, const string name, const char* msg = "");
+int compare_fuel_valid_by_name(const string name, const char* msg = "");
 int test_fbp();
 }
 #endif
