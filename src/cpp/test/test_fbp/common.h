@@ -28,10 +28,16 @@ using fs::fuel::StandardFuel;
 // check %, so 1 decimal is fine
 static constexpr auto EPSILON = static_cast<MathSize>(1e-1);
 std::tuple<const FuelType*, const FuelType*> by_name(const string name);
-int do_compare_values(const auto& lhs, const auto& rhs, const char* name);
+int do_compare_values(const auto& lhs, const auto& rhs, const char* name)
+{
+  return logging::compare_equal_verbose(logging::level::debug, lhs, rhs, name);
+}
 int cmp(int& lhs, int rhs);
 int cmp(int& lhs, const std::partial_ordering& rhs);
-int cmp(int& r, const auto& lhs, const auto& rhs, const char* name);
+int cmp(int& r, const auto& lhs, const auto& rhs, const char* name)
+{
+  return cmp(r, do_compare_values(lhs, rhs, name));
+}
 template <typename... Args>
 int cmp_tolerance(int& lhs, Args... args)
 {
@@ -183,6 +189,5 @@ auto compare_fuel_variable_by_name_options(const string name, const FuelCompareO
   return compare_fuel_variable<TypeB>(name, f_a, f_b, options);
 }
 int compare_fuel_valid_by_name(const string name, const char* msg = "");
-int test_fbp();
 }
 #endif
