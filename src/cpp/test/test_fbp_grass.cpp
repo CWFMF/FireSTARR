@@ -6,11 +6,6 @@ namespace fs::testing
 {
 int test_fbp()
 {
-  static auto nd_all_values = find_nd_values();
-  // HACK: initialize here so nd_all_values is set
-  static const FuelCompareOptions FUEL_COMPARE_GRASS{
-    .nd_values = nd_all_values, .dc_values = DC_VALUES_GRASS
-  };
   std::vector<std::future<int>> results{};
   // HACK: keep i in here so we don't need to add it incrementing to all calls
   size_t i = 0;

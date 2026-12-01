@@ -75,6 +75,8 @@ struct FuelCompareOptions
 };
 static const FuelCompareOptions FUEL_COMPARE_DEFAULT{};
 static const FuelCompareOptions FUEL_COMPARE_DECIDUOUS{.bui_values = BUI_RANGE_DEFAULTS};
+// HACK: initialize here so nd_all_values is set
+extern const FuelCompareOptions FUEL_COMPARE_GRASS;
 int compare_spread(
   const string name,
   const FuelType* a,
@@ -161,7 +163,6 @@ auto compare_fuel_variable(
   return compare_fuel_basic(name, a.spring(), b.spring(), options);
 }
 // static constexpr FuelCompareOptions FUEL_COMPARE_DECIDUOUS{.dc_values = DC_DEFAULT_SINGLE};
-vector<int> find_nd_values();
 template <class TypeB>
 auto compare_fuel_by_name(const string name)
 {
