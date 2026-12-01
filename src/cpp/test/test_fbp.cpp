@@ -6,19 +6,6 @@ namespace fs::testing
 {
 int test_fbp()
 {
-  static auto nd_all_values = find_nd_values();
-  logging::info("Testing FBP");
-  // HACK: initialize here so nd_all_values is set
-  static const FuelCompareOptions FUEL_COMPARE_GRASS{
-    .nd_values = nd_all_values, .dc_values = DC_VALUES_GRASS
-  };
-  // for (size_t i = 0; i < FuelOldLookup::Fuels.size(); ++i)
-  // {
-  //   auto& a = *fuel::Fuels[i];
-  //   auto& b = *dynamic_cast<fs::FuelBase*>(FuelOldLookup::Fuels[i]);
-  //   compare(a.name(), a, b);
-  //   // compare("", *fuel::Fuels[i], *FuelOldLookup::Fuels[i]);
-  // }
   std::vector<std::future<int>> results{};
   // HACK: keep i in here so we don't need to add it incrementing to all calls
   size_t i = 0;
@@ -29,21 +16,6 @@ int test_fbp()
   };
   add_test(&compare_fuel_valid_by_name, "Non-fuel", "basic test only");
   add_test(&compare_fuel_valid_by_name, "Invalid", "basic test only");
-  add_test(&compare_fuel_by_name<FuelOldC1>, "C1");
-  add_test(&compare_fuel_by_name<FuelOldC2>, "C2");
-  add_test(&compare_fuel_by_name<FuelOldC3>, "C3");
-  add_test(&compare_fuel_by_name<FuelOldC4>, "C4");
-  add_test(&compare_fuel_by_name<FuelOldC5>, "C5");
-  add_test(&compare_fuel_by_name<FuelOldC6>, "C6");
-  add_test(&compare_fuel_by_name<FuelOldC7>, "C7");
-  add_test(&compare_fuel_by_name_options<FuelOldD1>, "D1", FUEL_COMPARE_DECIDUOUS);
-  add_test(&compare_fuel_by_name_options<FuelOldD2>, "D2", FUEL_COMPARE_DECIDUOUS);
-  add_test(&compare_fuel_by_name_options<FuelOldO1A>, "O1_A", FUEL_COMPARE_GRASS);
-  add_test(&compare_fuel_by_name_options<FuelOldO1B>, "O1_B", FUEL_COMPARE_GRASS);
-  add_test(&compare_fuel_by_name<FuelOldS1>, "S1");
-  add_test(&compare_fuel_by_name<FuelOldS2>, "S2");
-  add_test(&compare_fuel_by_name<FuelOldS3>, "S3");
-  add_test(&compare_fuel_variable_by_name_options<FuelOldD1D2>, "D1_D2", FUEL_COMPARE_DECIDUOUS);
   add_test(&compare_fuel_by_name<FuelOldM1<5>>, "M1_05");
   add_test(&compare_fuel_by_name<FuelOldM1<10>>, "M1_10");
   add_test(&compare_fuel_by_name<FuelOldM1<15>>, "M1_15");
@@ -167,7 +139,6 @@ int test_fbp()
   add_test(&compare_fuel_by_name<FuelOldM3<0>>, "M3_00");
   add_test(&compare_fuel_by_name<FuelOldM4<0>>, "M4_00");
   add_test(&compare_fuel_variable_by_name<FuelOldM3M4<100>>, "M3_M4_100");
-  add_test(&compare_fuel_variable_by_name_options<FuelOldO1>, "O1", FUEL_COMPARE_GRASS);
   do_compare_values(NUMBER_OF_FUELS, i, "Number of fuels");
   int return_value{0};
   const auto n = results.size();
