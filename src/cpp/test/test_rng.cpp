@@ -6,11 +6,9 @@
 #include "common/test.h"
 namespace fs::testing
 {
-int test_rng(const int argc, const char* const argv[])
+int test_rng()
 {
   using namespace probability;
-  std::ignore = argc;
-  std::ignore = argv;
   const StartPoint start_point{50, -115};
   constexpr Day start_day = 141;
   constexpr Day last_day = 180;
@@ -144,4 +142,4 @@ int test_rng(const int argc, const char* const argv[])
   return 0;
 }
 }
-int main(const int argc, const char* const argv[]) { exit(call_main(test_rng, argc, argv)); }
+int main(const int argc, const char* const argv[]) { exit(call_main(argc, argv, test_rng)); }

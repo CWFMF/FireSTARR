@@ -7,10 +7,8 @@ namespace fs::testing
 {
 // FIX: this was used to compare to the old template version, but doesn't work now
 //      left for reference for now so idea could be used for more tests
-int test_duff(const int argc, const char* const argv[])
+int test_duff()
 {
-  std::ignore = argc;
-  std::ignore = argv;
   logging::info("Testing Duff");
   compare_duff("SphagnumUpper", duff::SphagnumUpper, duffold::SphagnumUpper);
   compare_duff("FeatherMoss", duff::FeatherMoss, duffold::FeatherMoss);

@@ -365,6 +365,10 @@ public:
     return *this;
   }
 
+public:
+  string dir_root() const { return dir_root_; }
+  string path() const { return path_; }
+
 protected:
   string dir_root_;
   string path_;

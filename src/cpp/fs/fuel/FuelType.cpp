@@ -11,6 +11,9 @@ string simplify_fuel_name(const string_view fuel)
 {
   string simple_fuel_name{fuel};
   simple_fuel_name.erase(
+    std::remove(simple_fuel_name.begin(), simple_fuel_name.end(), '_'), simple_fuel_name.end()
+  );
+  simple_fuel_name.erase(
     std::remove(simple_fuel_name.begin(), simple_fuel_name.end(), '-'), simple_fuel_name.end()
   );
   simple_fuel_name.erase(

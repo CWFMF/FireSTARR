@@ -193,11 +193,8 @@ int test_fwi_files(const string file_expected, const string file_in, const strin
   }
   return 0;
 }
-int test_fwi(const int argc, const char* const argv[])
+int test_fwi()
 {
-  // HACK: parser happens before this
-  std::ignore = argc;
-  std::ignore = argv;
   constexpr auto FILE_EXPECTED{"test/data/fwi/fwi_out.txt"};
   constexpr auto FILE_IN{"test/data/fwi/fwi_in.txt"};
   constexpr auto FILE_OUT{"test/output/fwi/fwi_out.txt"};
@@ -237,4 +234,4 @@ int test_fwi(const int argc, const char* const argv[])
   return 0;
 }
 }
-int main(const int argc, const char* const argv[]) { exit(call_main(test_fwi, argc, argv)); }
+int main(const int argc, const char* const argv[]) { exit(call_main(argc, argv, test_fwi)); }

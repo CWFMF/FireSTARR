@@ -74,16 +74,16 @@ int compare_duff(
 }
 // FIX: this was used to compare to the old template version, but now just
 //      compares each Duff to itself
-int test_duff(const int argc, const char* const argv[]);
+int test_duff();
 // call all tests in the same manner
-int call_main(auto fct, const int argc, const char* const argv[])
+int call_main(const int argc, const char* const argv[], auto fct)
 {
   setfperrors();
   using namespace fs::settings;
   static const Usage USAGE_TEST{"Run tests and exit", ""};
   SettingsArgumentParser parser{USAGE_TEST, argc, argv, PositionalArgumentsRequired::NotRequired};
   parser.parse_args();
-  const int result = fct(argc, argv);
+  const int result = fct();
   fs::logging::note("Completed all tests and got code {}", result);
   return result;
 }

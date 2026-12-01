@@ -1,3 +1,3 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 #include "common/test.h"
-int main(const int argc, const char* const argv[]) { exit(call_main(test_duff, argc, argv)); }
+int main(const int argc, const char* const argv[]) { exit(call_main(argc, argv, test_duff)); }
