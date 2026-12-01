@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
-#include "fs/stdafx.h"
-#include "fs/log/Log.h"
-#include "fs/probability/rng.h"
-#include "fs/sim/ArgumentParser.h"
-#include "fs/sim/StartPoint.h"
-#include "fs/unstable.h"
+#include "../fs/stdafx.h"
+#include "../fs/log/Log.h"
+#include "../fs/probability/rng.h"
+#include "../fs/sim/ArgumentParser.h"
+#include "../fs/sim/StartPoint.h"
+#include "../fs/unstable.h"
 namespace fs::testing
 {
 int test_rng(const int argc, const char* const argv[])

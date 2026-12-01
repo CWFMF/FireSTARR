@@ -4,6 +4,8 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(DIR_SRC ${CMAKE_CURRENT_SOURCE_DIR}/src/cpp)
+set(DIR_SRC_TEST_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/src/cpp/test)
+set(DIR_SRC_TEST_COMMON ${CMAKE_CURRENT_SOURCE_DIR}/src/cpp/test/common)
 
 if(NOT DEFINED CPU_TUNE_ONLY)
   set(CPU_TUNE_ONLY TRUE)
@@ -132,20 +134,20 @@ add_subdirectory(${DIR_SRC}/fs)
 
 function(add_bin bin)
   message("Adding binary for ${bin}")
-  set(DIR_SRC_TEST ${CMAKE_CURRENT_SOURCE_DIR}/src/cpp/${bin})
-  file(GLOB FILES_TEST_CPP ${DIR_SRC_TEST}/*.cpp)
-  # HACK: put actual tests in test folder but use same loop for main binary
+  # HACK: put actual tests in test folder but use same function for main binary
   if(${bin} MATCHES "^test_*")
-      # include test folder for common code
-      set(
-        DIR_SRC_TEST_COMMON
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/cpp/test
-      )
+    set(DIR_SRC_TEST ${DIR_SRC_TEST_ROOT}/${bin})
+    file(GLOB FILES_TEST_CPP ${DIR_SRC_TEST}/*.cpp)
+    # include test folder for common code
     file(GLOB FILES_TEST_COMMON_CPP ${DIR_SRC_TEST_COMMON}/*.cpp)
+    set(FILE_BIN_CPP ${DIR_SRC_TEST_ROOT}/${bin}.cpp)
     set(FILES_TEST_CPP ${FILES_TEST_CPP} ${FILES_TEST_COMMON_CPP})
+  else()
+    set(FILE_BIN_CPP ${DIR_SRC}/${bin}.cpp)
+    set(FILES_TEST_CPP "")
   endif()
   # include file with main() for each bin
-  add_executable(${bin} ${DIR_SRC}/${bin}.cpp ${FILE_VERSION_CPP} ${FILES_TEST_CPP})
+  add_executable(${bin} ${FILE_BIN_CPP} ${FILE_VERSION_CPP} ${FILES_TEST_CPP})
 
 # FIX: wrap anything new that might be breaking windows workflow
 if(LINUX)

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 #ifndef FS_DUFF_OLD_H
 #define FS_DUFF_OLD_H
-#include "../fs/stdafx.h"
+#include "../../fs/stdafx.h"
 // HACK: in test folder so both test_duff and test_fbp see it
 namespace fs::duffold
 {
