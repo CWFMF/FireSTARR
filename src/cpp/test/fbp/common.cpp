@@ -525,6 +525,7 @@ static const auto use_nd_values = []() {
     }
     return values;
   }();
+  logging::info("Generating nd values");
   static const auto nd_values = [&]() {
     set<int> values{};
     for (int day : range_int(0, 366, 1))
@@ -539,6 +540,18 @@ static const auto use_nd_values = []() {
     }
     return values;
   }();
+  // generated from:
+  std::ostringstream buffer{};
+  buffer << "vector<int> expected{";
+  for (auto v : nd_values)
+  {
+    buffer << v << ", ";
+  }
+  // HACK: remove trailing comma and space
+  auto contents = buffer.str();
+  contents.resize(contents.size() - 2);
+  contents.append("};\n");
+  logging::debug("Code for generated nd_values would be:\n{}", contents.c_str());
   static const auto [min_nd, max_nd] = [&]() {
     auto min_nd = std::numeric_limits<int>::max();
     auto max_nd = std::numeric_limits<int>::min();
@@ -549,6 +562,7 @@ static const auto use_nd_values = []() {
     }
     return std::pair{min_nd, max_nd};
   }();
+  logging::info("Done generating nd values");
   const bool is_consecutive{static_cast<size_t>(max_nd - min_nd + 1) == nd_values.size()};
   logging::info(
     "Have {:d} nd values between {:d} and {:d} that are {:s}",
