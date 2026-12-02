@@ -583,21 +583,21 @@ vector<int> get_nd_values() noexcept
   logging::info("Have {} nd values", nd_values.size());
   logging::info("Code for generated nd values would be:\nvector<int> nd_values{};", s.c_str());
 #endif
-  // pick every Nth item
+  // pick less items as numbers get higher
   static const auto subset = [&]() {
     vector<int> result{};
-    constexpr auto N = 3;
-    size_t i = 0;
-    for (auto v : nd_values)
+    size_t increment{1};
+    for (size_t i = 0; i < nd_values.size(); i += increment, ++increment)
     {
-      if (0 == (i % N))
-      {
-        result.emplace_back(v);
-      }
-      ++i;
+      result.emplace_back(nd_values[i]);
     }
     return result;
   }();
+#ifndef NDEBUG
+  const auto s = format_list(subset);
+  logging::info("Have {} nd values in subset", subset.size());
+  logging::info("Code for generated nd values would be:\nvector<int> subset{};", s.c_str());
+#endif
   return subset;
 }
 int compare_fuel_valid_by_name(const string name, const char* msg)
