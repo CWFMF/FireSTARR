@@ -62,7 +62,7 @@ template <typename... Args>
   Args... args
 ) DEBUG_NOEXCEPT_OFF
 {
-  if (should_not_log(log_level))
+  if (logging::level::fatal != log_level && should_not_log(log_level))
   {
     return "";
   }
@@ -106,23 +106,13 @@ inline void error(std::format_string<Args...> format, Args... args) DEBUG_NOEXCE
 template <typename... Args>
 inline int fatal(std::format_string<Args...> format, Args... args) DEBUG_NOEXCEPT_OFF
 {
-  auto msg = output(logging::level::fatal, format, std::forward<Args>(args)...);
-#ifndef NDEBUG
-  // HACK: just throw the format for a start - just want to see stack traces when debugging
-  throw std::runtime_error(msg);
-#else
-  exit(EXIT_FAILURE);
-  return EXIT_FAILURE;
-#endif
+  std::ignore = output(logging::level::fatal, format, std::forward<Args>(args)...);
+  return -1;
 }
 inline int fatal(const std::exception& ex) DEBUG_NOEXCEPT_OFF
 {
   std::ignore = output(logging::level::fatal, "{:s}", ex.what());
-#ifndef NDEBUG
-  throw ex;
-#else
-  exit(EXIT_FAILURE);
-#endif
+  return -1;
 }
 template <typename... Args>
 inline int fatal(const std::exception& ex, std::format_string<Args...> format, Args... args)

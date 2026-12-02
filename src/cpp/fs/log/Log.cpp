@@ -142,6 +142,16 @@ string output_no_check(const logging::level log_level, const string msg) DEBUG_N
     cout << msg_fmt << "\n";
     // output is out_file_ or pre_file_log_ if not open yet
     *output_ << msg_fmt << "\n";
+    // if message was fatal then end program
+    if (logging::level::fatal == log_level)
+    {
+#ifndef NDEBUG
+      // HACK: just throw the format for a start - just want to see stack traces when debugging
+      throw std::runtime_error(msg);
+#else
+      exit(EXIT_FAILURE);
+#endif
+    }
     return msg_fmt;
   }
   catch (const std::exception& ex)
