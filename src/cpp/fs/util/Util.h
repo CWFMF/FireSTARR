@@ -414,5 +414,19 @@ public:
   pushd(const pushd& rhs) noexcept = delete;
   pushd(pushd&& rhs) noexcept = delete;
 };
+string format_list(const auto& values)
+{
+  std::ostringstream buffer{};
+  buffer << "{";
+  for (auto v : values)
+  {
+    buffer << v << ", ";
+  }
+  // HACK: remove trailing comma and space
+  auto contents = buffer.str();
+  contents.resize(contents.size() - 2);
+  contents.append("}\n");
+  return buffer.str();
+}
 }
 #endif

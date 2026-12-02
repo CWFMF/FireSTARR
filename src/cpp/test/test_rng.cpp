@@ -33,17 +33,10 @@ int test_rng()
     [](ThresholdSize value) { return trunc(value * 1000000); }
   );
   // generated from:
-  std::ostringstream buffer{};
-  buffer << "vector<ThresholdSize> expected{";
-  for (auto v : thresholds)
-  {
-    buffer << v << ", ";
-  }
-  // HACK: remove trailing comma and space
-  auto contents = buffer.str();
-  contents.resize(contents.size() - 2);
-  contents.append("};\n");
-  logging::debug("Code for generated RNG values would be:\n{}", contents.c_str());
+  const auto s = format_list(thresholds);
+  logging::debug(
+    "Code for generated RNG values would be:\nvector<ThresholdSize> expected{};", s.c_str()
+  );
   vector<ThresholdSize> expected{
     506482, 398084, 517855, 340105, 621545, 622084, 560899, 552511, 338998, 470216, 325964, 635500,
     436118, 535747, 425084, 554142, 472864, 517666, 520041, 508828, 518166, 386235, 515854, 590559,
