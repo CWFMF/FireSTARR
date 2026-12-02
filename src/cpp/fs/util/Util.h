@@ -15,6 +15,12 @@ public:
   void append_range(const FileList& rhs) noexcept { insert(end(), rhs.cbegin(), rhs.cend()); }
 #endif
 };
+template <class A, class B>
+[[nodiscard]] int cmp_as_int(const A& a, const B& b) noexcept
+{
+  const auto c = a <=> b;
+  return is_eq(c) ? 0 : (is_lt(c) ? -1 : 1);
+}
 /**
  * \brief Return the passed value as given type
  * \tparam T Type to return
