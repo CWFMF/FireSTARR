@@ -21,6 +21,12 @@ template <class A, class B>
   const auto c = a <=> b;
   return is_eq(c) ? 0 : (is_lt(c) ? -1 : 1);
 }
+[[nodiscard]] ptr<const char> bool_as_char(const bool b) noexcept
+{
+  static constexpr auto TRUE = "true";
+  static constexpr auto FALSE = "false";
+  return b ? TRUE : FALSE;
+}
 /**
  * \brief Return the passed value as given type
  * \tparam T Type to return
