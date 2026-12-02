@@ -8,6 +8,7 @@
 #include <cstdlib>
 #include <exception>
 #include <format>
+#include "../util/Util.h"
 #ifdef NDEBUG
 #define DEBUG_NOEXCEPT_OFF noexcept
 #else
@@ -153,12 +154,12 @@ inline void check_equal(const bool lhs, const bool rhs, const char* name) DEBUG_
 template <typename T>
 inline int compare_equal(const T lhs, const T rhs, const char* name) DEBUG_NOEXCEPT_OFF
 {
-  if (auto cmp = lhs <=> rhs; 0 != cmp)
+  const int cmp = cmp_as_int(lhs, rhs);
+  if (0 != cmp)
   {
     logging::error("Expected {:s} to be {} but got {}", name, rhs, lhs);
-    return is_lt(cmp) ? -1 : 1;
   }
-  return 0;
+  return cmp;
 }
 template <class T>
   requires HasValue<T>
@@ -168,23 +169,23 @@ inline int compare_equal(const T lhs, const T rhs, const char* name) DEBUG_NOEXC
 }
 inline int compare_equal(const char* lhs, const char* rhs, const char* name) DEBUG_NOEXCEPT_OFF
 {
-  if (auto cmp = strcmp(lhs, rhs); 0 != cmp)
+  const int cmp = strcmp(lhs, rhs);
+  if (0 != cmp)
   {
     logging::error("Expected {:s} to be {:s} got {:s}", name, rhs, lhs);
-    return cmp;
   }
-  return 0;
+  return cmp;
 }
 inline int compare_equal(const bool lhs, const bool rhs, const char* name) DEBUG_NOEXCEPT_OFF
 {
-  if (auto cmp = lhs <=> rhs; 0 != cmp)
+  const int cmp = cmp_as_int(lhs, rhs);
+  if (0 != cmp)
   {
     logging::error(
       "Expected {:s} to be {:s} but got {:s}", name, lhs ? "true" : "false", rhs ? "true" : "false"
     );
-    return is_lt(cmp) ? -1 : 1;
   }
-  return 0;
+  return cmp;
 }
 template <class V>
 inline void check_equal_verbose(
