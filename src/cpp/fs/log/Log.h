@@ -144,11 +144,7 @@ inline void check_equal(const char* lhs, const char* rhs, const char* name) DEBU
 inline void check_equal(const bool lhs, const bool rhs, const char* name) DEBUG_NOEXCEPT_OFF
 {
   check_fatal(
-    lhs != rhs,
-    "Expected {:s} to be {:s} but got {:s}",
-    name,
-    lhs ? "true" : "false",
-    rhs ? "true" : "false"
+    lhs != rhs, "Expected {:s} to be {:s} but got {:s}", name, bool_as_char(lhs), bool_as_char(rhs)
   );
 }
 template <typename T>
@@ -182,7 +178,7 @@ inline int compare_equal(const bool lhs, const bool rhs, const char* name) DEBUG
   if (0 != cmp)
   {
     logging::error(
-      "Expected {:s} to be {:s} but got {:s}", name, lhs ? "true" : "false", rhs ? "true" : "false"
+      "Expected {:s} to be {:s} but got {:s}", name, bool_as_char(lhs), bool_as_char(rhs)
     );
   }
   return cmp;
