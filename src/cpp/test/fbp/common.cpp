@@ -467,7 +467,7 @@ int compare_fuel_basic(
     )
   );
 }
-vector<int> get_nd_values() noexcept
+vector<int> all_nd_values() noexcept
 {
   using namespace fs::fuelold;
   static constexpr MathSize BOUNDS_CANADA_LAT_MIN = 41;
@@ -536,18 +536,6 @@ vector<int> get_nd_values() noexcept
     }
     return values;
   }();
-  // generated from:
-  std::ostringstream buffer{};
-  buffer << "vector<int> expected{";
-  for (auto v : nd_values)
-  {
-    buffer << v << ", ";
-  }
-  // HACK: remove trailing comma and space
-  auto contents = buffer.str();
-  contents.resize(contents.size() - 2);
-  contents.append("};\n");
-  logging::debug("Code for generated nd_values would be:\n{}", contents.c_str());
   static const auto [min_nd, max_nd] = [&]() {
     auto min_nd = std::numeric_limits<int>::max();
     auto max_nd = std::numeric_limits<int>::min();
@@ -567,6 +555,34 @@ vector<int> get_nd_values() noexcept
     max_nd,
     is_consecutive ? "consecutive" : "non-consecutive"
   );
+  logging::info("Returning {} nd values", nd_values.size());
+  vector<int> result{nd_values.begin(), nd_values.end()};
+  return result;
+}
+vector<int> get_nd_values() noexcept
+{
+  using namespace fs::fuelold;
+  logging::info("Generating nd values");
+  // the whole all_nd_values() function ends up just generating 0 to 422 inclusive
+  static const auto nd_values = []() {
+    vector<int> v{};
+    v.resize(423);
+    std::iota(std::begin(v), std::end(v), 0);
+    return v;
+  }();
+#ifndef NDEBUG
+  static const auto nd_values_generated = all_nd_values();
+  logging::check_equal(nd_values.size(), nd_values_generated.size(), "nd_values.size()");
+  for (size_t i = 0; i < nd_values.size(); ++i)
+  {
+    const auto s = std::format("nd_values {}", i);
+    logging::check_equal(nd_values[i], nd_values_generated[i], s.c_str());
+  }
+  // generated from:
+  const auto s = format_list(nd_values);
+  logging::info("Have {} nd values", nd_values.size());
+  logging::info("Code for generated nd values would be:\nvector<int> nd_values{};", s.c_str());
+#endif
   // pick every Nth item
   static const auto subset = [&]() {
     vector<int> result{};
