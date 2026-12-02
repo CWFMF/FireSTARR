@@ -474,26 +474,29 @@ int compare_fuel_basic(
     )
   );
 }
-static constexpr MathSize BOUNDS_CANADA_LAT_MIN = 41;
-static constexpr MathSize BOUNDS_CANADA_LAT_MAX = 84;
-static constexpr MathSize BOUNDS_CANADA_LON_MIN = -141;
-static constexpr MathSize BOUNDS_CANADA_LON_MAX = -52;
-// FIX: use some weird increments to do less but not always have __.0
-static constexpr MathSize DEGREE_INCREMENT = 0.7;
-// static constexpr MathSize ELEVATION_CANADA_MAX = 5959;
-static constexpr MathSize ELEVATION_EARTH_MIN = -418;
-static constexpr MathSize ELEVATION_EARTH_MAX = 8848;
-static constexpr MathSize ELEVATION_INCREMENT = 113;
-// - nd for different latitudes
-//   - elevation 0
-// static const auto latitudes = range(-90.0, 90.0, DEGREE_INCREMENT);
-static const auto latitudes = range(BOUNDS_CANADA_LAT_MIN, BOUNDS_CANADA_LAT_MAX, DEGREE_INCREMENT);
-// static const auto longitudes = range(-180.0, 180.0, DEGREE_INCREMENT);
-static const auto longitudes =
-  range(BOUNDS_CANADA_LON_MIN, BOUNDS_CANADA_LON_MAX, DEGREE_INCREMENT);
-static const auto elevations = range(ELEVATION_EARTH_MIN, ELEVATION_EARTH_MAX, ELEVATION_INCREMENT);
-static const auto use_nd_values = []() {
+vector<int> get_nd_values() noexcept
+{
   using namespace fs::fuelold;
+  static constexpr MathSize BOUNDS_CANADA_LAT_MIN = 41;
+  static constexpr MathSize BOUNDS_CANADA_LAT_MAX = 84;
+  static constexpr MathSize BOUNDS_CANADA_LON_MIN = -141;
+  static constexpr MathSize BOUNDS_CANADA_LON_MAX = -52;
+  // FIX: use some weird increments to do less but not always have __.0
+  static constexpr MathSize DEGREE_INCREMENT = 0.7;
+  // static constexpr MathSize ELEVATION_CANADA_MAX = 5959;
+  static constexpr MathSize ELEVATION_EARTH_MIN = -418;
+  static constexpr MathSize ELEVATION_EARTH_MAX = 8848;
+  static constexpr MathSize ELEVATION_INCREMENT = 113;
+  // - nd for different latitudes
+  //   - elevation 0
+  // static const auto latitudes = range(-90.0, 90.0, DEGREE_INCREMENT);
+  static const auto latitudes =
+    range(BOUNDS_CANADA_LAT_MIN, BOUNDS_CANADA_LAT_MAX, DEGREE_INCREMENT);
+  // static const auto longitudes = range(-180.0, 180.0, DEGREE_INCREMENT);
+  static const auto longitudes =
+    range(BOUNDS_CANADA_LON_MIN, BOUNDS_CANADA_LON_MAX, DEGREE_INCREMENT);
+  static const auto elevations =
+    range(ELEVATION_EARTH_MIN, ELEVATION_EARTH_MAX, ELEVATION_INCREMENT);
   logging::info(
     "Checking ({:d} latitudes X {:d} longitudes X {:d} elevations) = {:d} combinations",
     latitudes.size(),
@@ -587,14 +590,27 @@ static const auto use_nd_values = []() {
     return result;
   }();
   return subset;
-}();
-const FuelCompareOptions FUEL_COMPARE_GRASS{
-  .nd_values = use_nd_values,
-  .dc_values = DC_VALUES_GRASS
-};
+}
 int compare_fuel_valid_by_name(const string name, const char* msg)
 {
   auto [f_a, f_b] = by_name(name);
   return compare_fuel_valid(name, f_a, f_b, msg);
+}
+const FuelCompareOptions& fuel_compare_default()
+{
+  static const FuelCompareOptions f{};
+  return f;
+}
+const FuelCompareOptions& fuel_compare_deciduous()
+{
+  static const FuelCompareOptions f{.bui_values = BUI_RANGE_DEFAULTS};
+  return f;
+}
+const FuelCompareOptions& fuel_compare_grass()
+{
+  // HACK: initialize here so nd_all_values is set
+  static const auto nd = get_nd_values();
+  static const FuelCompareOptions f{.nd_values = nd, .dc_values = DC_VALUES_GRASS};
+  return f;
 }
 }

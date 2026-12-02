@@ -73,28 +73,27 @@ struct FuelCompareOptions
   const vector<MathSize> bui_values{60};
   const vector<MathSize> dc_values{200};
 };
-static const FuelCompareOptions FUEL_COMPARE_DEFAULT{};
-static const FuelCompareOptions FUEL_COMPARE_DECIDUOUS{.bui_values = BUI_RANGE_DEFAULTS};
-// HACK: initialize here so nd_all_values is set
-extern const FuelCompareOptions FUEL_COMPARE_GRASS;
+const FuelCompareOptions& fuel_compare_default();
+const FuelCompareOptions& fuel_compare_deciduous();
+const FuelCompareOptions& fuel_compare_grass();
 int compare_spread(
   const string name,
   const FuelType* a,
   const FuelType* b,
-  const FuelCompareOptions options = FUEL_COMPARE_DEFAULT
+  const FuelCompareOptions options = fuel_compare_default()
 );
 int compare_fuel_basic(
   const string name,
   const FuelType* f_a,
   const FuelType* f_b,
-  const FuelCompareOptions options = FUEL_COMPARE_DEFAULT
+  const FuelCompareOptions options = fuel_compare_default()
 );
 template <class TypeB>
 auto compare_fuel(
   const string name,
   const FuelType* f_a,
   const FuelType* f_b,
-  const FuelCompareOptions options = FUEL_COMPARE_DEFAULT
+  const FuelCompareOptions options = fuel_compare_default()
 )
 {
   using TypeA = StandardFuel;
@@ -147,7 +146,7 @@ auto compare_fuel_variable(
   const string name,
   const FuelType* f_a,
   const FuelType* f_b,
-  const FuelCompareOptions options = FUEL_COMPARE_DEFAULT
+  const FuelCompareOptions options = fuel_compare_default()
 )
 {
   using TypeA = FuelVariable;
@@ -162,7 +161,7 @@ auto compare_fuel_variable(
   }
   return compare_fuel_basic(name, a.spring(), b.spring(), options);
 }
-// static constexpr FuelCompareOptions FUEL_COMPARE_DECIDUOUS{.dc_values = DC_DEFAULT_SINGLE};
+// static constexpr FuelCompareOptions fuel_compare_deciduous(){.dc_values = DC_DEFAULT_SINGLE};
 template <class TypeB>
 auto compare_fuel_by_name(const string name)
 {
