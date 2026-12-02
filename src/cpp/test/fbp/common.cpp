@@ -16,13 +16,13 @@ std::tuple<const FuelType*, const FuelType*> by_name(const string name)
   // HACK: can't get reference properly when options has default value
   return {a, b};
 }
-int cmp(int& lhs, int rhs)
+int cmp_int(int& lhs, int rhs)
 {
   // assign and return first non-zero value
   lhs = 0 == lhs ? rhs : lhs;
   return lhs;
 }
-int cmp(int& lhs, const std::partial_ordering& rhs)
+int cmp_int(int& lhs, const std::partial_ordering& rhs)
 {
   // keep first non-zero value
   lhs = 0 == lhs ? (std::is_lt(rhs) ? -1 : 1) : lhs;
@@ -365,7 +365,7 @@ int compare_fuel_basic(
     n_total
   );
   int r{0};
-  cmp(r, compare_fuel_valid(name, f_a, f_b, msg.c_str()));
+  cmp_int(r, compare_fuel_valid(name, f_a, f_b, msg.c_str()));
   //
   // FuelType
   //
@@ -415,7 +415,7 @@ int compare_fuel_basic(
     }
     return results;
   }();
-  cmp(
+  cmp_int(
     r,
     std::transform_reduce(
 #if !defined(__APPLE__) || !defined(__clang__)
@@ -460,7 +460,7 @@ int compare_fuel_basic(
   );
   // cmp(r,a.name(), b.name(), "name");
   // cmp(r,a.code(), b.code(), "code");
-  return cmp(
+  return cmp_int(
     r,
     compare_spread(
       name, static_cast<const FuelType*>(&a), static_cast<const FuelType*>(&b), options

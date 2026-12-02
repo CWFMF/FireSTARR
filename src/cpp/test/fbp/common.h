@@ -32,23 +32,23 @@ int do_compare_values(const auto& lhs, const auto& rhs, const char* name)
 {
   return logging::compare_equal_verbose(logging::level::debug, lhs, rhs, name);
 }
-int cmp(int& lhs, int rhs);
-int cmp(int& lhs, const std::partial_ordering& rhs);
+int cmp_int(int& lhs, int rhs);
+int cmp_int(int& lhs, const std::partial_ordering& rhs);
 int cmp(int& r, const auto& lhs, const auto& rhs, const char* name)
 {
-  return cmp(r, do_compare_values(lhs, rhs, name));
+  return cmp_int(r, do_compare_values(lhs, rhs, name));
 }
 template <typename... Args>
 int cmp_tolerance(int& lhs, Args... args)
 {
   // FIX: these comparisons should all be exactly equivalent
   static constexpr auto epsilon_nearly_equal = 1E-12;
-  return cmp(lhs, logging::compare_tolerance(epsilon_nearly_equal, args...));
+  return cmp_int(lhs, logging::compare_tolerance(epsilon_nearly_equal, args...));
 }
 template <typename... Args>
 int cmp_range(int& lhs, Args... args)
 {
-  return cmp(lhs, compare_range(args...));
+  return cmp_int(lhs, compare_range(args...));
 }
 int compare_fuel_valid(
   const string name,
@@ -101,18 +101,18 @@ auto compare_fuel(
   const TypeA& a = *dynamic_cast<const TypeA*>(f_a);
   const TypeB& b = *dynamic_cast<const TypeB*>(f_b);
   int r{0};
-  cmp(r, compare_fuel_basic(name, f_a, f_b, options));
+  cmp_int(r, compare_fuel_basic(name, f_a, f_b, options));
   //
   // FuelBase
   //
   cmp(r, a.bulkDensity(), b.bulkDensity(), "bulkDensity");
   cmp(r, a.inorganicPercent(), b.inorganicPercent(), "inorganicPercent");
   cmp(r, a.duffDepth(), b.duffDepth(), "duffDepth");
-  cmp(
+  cmp_int(
     r,
     testing::compare_duff("duffDmcType", *a.duffDmcType(), *b.duffDmcType(), logging::level::debug)
   );
-  cmp(
+  cmp_int(
     r,
     testing::compare_duff(
       "duffFfmcType", *a.duffFfmcType(), *b.duffFfmcType(), logging::level::debug
