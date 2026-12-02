@@ -1,12 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 #include "common.h"
-#include <future>
-#include <numeric>
-#include "fs/fuel/FuelType.h"
-#include "fs/log/Log.h"
-#include "fs/sim/Settings.h"
-#include "FBPOld.h"
-#include "FuelOldLookup.h"
 namespace fs::testing
 {
 std::tuple<const FuelType*, const FuelType*> by_name(const string name)
