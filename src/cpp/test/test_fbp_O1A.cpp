@@ -5,6 +5,6 @@
 int main(const int argc, const char* const argv[])
 {
   exit(call_main(argc, argv, []() {
-    return compare_fuel_by_name_options<FuelOldO1A>("O1_A", FUEL_COMPARE_GRASS);
+    return compare_fuel_by_name_options<FuelOldO1A>("O1_A", fuel_compare_grass());
   }));
 }
