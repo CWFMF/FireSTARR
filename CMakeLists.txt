@@ -131,6 +131,10 @@ endif()
 enable_testing()
 
 add_subdirectory(${DIR_SRC}/fs)
+# HACK: just get this working before worrying about listing directories
+add_subdirectory(${DIR_SRC_TEST_ROOT}/common)
+add_subdirectory(${DIR_SRC_TEST_ROOT}/fbp)
+add_subdirectory(${DIR_SRC_TEST_ROOT}/fwi)
 
 function(add_bin bin)
   message("Adding binary for ${bin}")
@@ -139,9 +143,9 @@ function(add_bin bin)
     # use front of file name to determine files to include
     string(REGEX REPLACE "^test_([^_]*).*$" "\\1" bin_root "${bin}")
     set(DIR_SRC_TEST ${DIR_SRC_TEST_ROOT}/${bin_root})
-    file(GLOB FILES_TEST_CPP ${DIR_SRC_TEST}/*.cpp)
-    # include test folder for common code
-    file(GLOB FILES_TEST_COMMON_CPP ${DIR_SRC_TEST_COMMON}/*.cpp)
+    # file(GLOB FILES_TEST_CPP ${DIR_SRC_TEST}/*.cpp)
+    # # include test folder for common code
+    # file(GLOB FILES_TEST_COMMON_CPP ${DIR_SRC_TEST_COMMON}/*.cpp)
     set(FILE_BIN_CPP ${DIR_SRC_TEST_ROOT}/${bin}.cpp)
     set(FILES_TEST_CPP ${FILES_TEST_CPP} ${FILES_TEST_COMMON_CPP})
     message("FILES_TEST_CPP=${FILES_TEST_CPP}")
@@ -151,7 +155,12 @@ function(add_bin bin)
   endif()
   # include file with main() for each bin
   add_executable(${bin} ${FILE_BIN_CPP} ${FILE_VERSION_CPP} ${FILES_TEST_CPP})
-
+  if(${bin} MATCHES "^test_*")
+    target_link_libraries(${bin} PUBLIC lib_test_common)
+    if(EXISTS ${DIR_SRC_TEST})
+      target_link_libraries(${bin} PUBLIC lib_test_${bin_root})
+    endif()
+  endif()
 # FIX: wrap anything new that might be breaking windows workflow
 if(LINUX)
   target_include_directories(${bin} PRIVATE ${DIR_SRC} ${DIR_SRC_TEST})
