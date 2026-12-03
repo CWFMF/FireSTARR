@@ -594,9 +594,11 @@ vector<int> get_nd_values() noexcept
     return result;
   }();
 #ifndef NDEBUG
-  const auto s = format_list(subset);
+  const auto str_subset = format_list(subset);
   logging::info("Have {} nd values in subset", subset.size());
-  logging::info("Code for generated nd values would be:\nvector<int> subset{};", s.c_str());
+  logging::info(
+    "Code for generated nd values would be:\nvector<int> subset{};", str_subset.c_str()
+  );
 #endif
   return subset;
 }
