@@ -76,7 +76,7 @@ void handle_tiff_error(const char* module, const char* const fmt, va_list args)
     iss << module << ": ";
   }
   iss << buffer;
-  std::ignore = output<logging::level::error>("{}", iss.str());
+  output<logging::level::error>("{}", iss.str());
 }
 int open_log_file(const char* filename) noexcept
 {
@@ -133,7 +133,7 @@ inline string format_log_message(const char* prefix, const string msg)
   iss << prefix << msg;
   return iss.str();
 }
-string output_no_check(const logging::level log_level, const string msg) DEBUG_NOEXCEPT_OFF
+void output_no_check(const logging::level log_level, const string msg) DEBUG_NOEXCEPT_OFF
 {
   try
   {
@@ -152,7 +152,6 @@ string output_no_check(const logging::level log_level, const string msg) DEBUG_N
       exit(EXIT_FAILURE);
 #endif
     }
-    return msg_fmt;
   }
   catch (const std::exception& ex)
   {

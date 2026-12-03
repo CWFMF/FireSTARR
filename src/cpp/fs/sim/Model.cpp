@@ -309,13 +309,12 @@ void Model::findStarts(const XYIdx& location)
   logging::check_fatal(starts_.empty(), "Fuel grid is empty");
   if (should_log(logging::level::info))
   {
-    std::ignore = logging::output_no_check(
+    logging::output_no_check(
       logging::level::info, "Using {:d} start locations:", ignitionScenarios()
     );
     for (const auto& s : starts_)
     {
-      std::ignore =
-        logging::output_no_check(logging::level::info, "\t{:d}, {:d}", s.x_value(), s.y_value());
+      logging::output_no_check(logging::level::info, "\t{:d}, {:d}", s.x_value(), s.y_value());
     }
   }
 }

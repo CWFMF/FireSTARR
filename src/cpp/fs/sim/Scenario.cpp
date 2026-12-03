@@ -499,7 +499,7 @@ Scenario* Scenario::run(map<DurationSize, shared_ptr<ProbabilityMap>>* probabili
       const auto s = model_->runTime().count();
       const auto r =
         static_cast<size_t>(static_cast<MathSize>(s) / ratio_done) - static_cast<size_t>(s);
-      std::ignore = logging::output_no_check(
+      logging::output_no_check(
         log_level,
         "{:s} [{:d} of {:d}] ({:0.2f}%) <{:d} : {:d} remaining> Completed with final size {:0.1f} ha",
         log_prefix_,
@@ -514,7 +514,7 @@ Scenario* Scenario::run(map<DurationSize, shared_ptr<ProbabilityMap>>* probabili
     else
     {
 #ifdef NDEBUG
-      std::ignore = logging::output_no_check(
+      logging::output_no_check(
         log_level,
         "{:s} [{:d} of {:d}] Completed with final size {:0.1f} ha",
         log_prefix_,
@@ -524,7 +524,7 @@ Scenario* Scenario::run(map<DurationSize, shared_ptr<ProbabilityMap>>* probabili
       );
 #else
       // try to make output consistent if in debug mode
-      std::ignore = logging::output_no_check(
+      logging::output_no_check(
         log_level, "{:s} Completed with final size {:0.1f} ha", log_prefix_, currentFireSize()
       );
 #endif

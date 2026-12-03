@@ -36,11 +36,9 @@ int compare_range(
     0,
     first_non_zero,
     [&](const auto& v) -> int {
-      const auto r = logging::compare_tolerance(
+      return logging::compare_tolerance(
         epsilon, fct_a(v), fct_b(v), "{} ({} = {})", name_fct, name_param, v
       );
-      logging::verbose("{:s}", r.msg());
-      return r;
     }
   );
 }
@@ -51,7 +49,7 @@ int compare_duff(const string name, const TypeA& a, const TypeB& b)
   static constexpr MathSize RANGE = 250.0;
   // check %, so 1 decimal is fine
   static constexpr auto EPSILON = static_cast<MathSize>(1e-1);
-  std::ignore = logging::output<LogLevel>("Checking {:s}", name);
+  logging::output<LogLevel>("Checking {:s}", name);
   logging::check_equal_verbose<logging::level::debug>(as_value(a.ash), as_value(b.ash), "ash");
   logging::check_equal_verbose<logging::level::debug>(as_value(a.rho), as_value(b.rho), "rho");
   logging::check_equal_verbose<logging::level::debug>(as_value(a.b0), as_value(b.b0), "b0");
