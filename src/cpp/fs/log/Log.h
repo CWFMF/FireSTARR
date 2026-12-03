@@ -57,24 +57,33 @@ template <typename... Args>
   return output_no_check(log_level, std::format(format, std::forward<Args>(args)...));
 }
 // HACK: if this is a class then we can subclass it for different things
-template <logging::level LogLevel>
+template <logging::level LogLevel, int DefaultCompareValue = 0>
 class Output
 {
   template <typename... Args>
   [[nodiscard]] inline string output(std::format_string<Args...> format, Args... args)
     DEBUG_NOEXCEPT_OFF
   {
-    if (logging::level::fatal != LogLevel && should_not_log(LogLevel))
+    if constexpr (0 == DefaultCompareValue)
     {
-      return "";
+      if (should_not_log(LogLevel))
+      {
+        return "";
+      }
+    }
+    else
+    {
+      if (0 == cmp_)
+      {
+        return "";
+      }
     }
     return output_no_check(LogLevel, format, std::forward<Args>(args)...);
   }
-  int cmp_{0};
+  int cmp_{DefaultCompareValue};
   string message_;
 
 protected:
-  virtual constexpr int default_cmp() const noexcept { return 0; }
   // HACK: log as a side effect of instantiation
   template <typename... Args>
   Output(int cmp, std::format_string<Args...> format, Args... args)
@@ -92,8 +101,15 @@ public:
   // HACK: log as a side effect of instantiation
   template <typename... Args>
   Output(std::format_string<Args...> format, Args... args)
-    : Output(default_cmp(), format, std::forward<Args>(args)...)
+    : Output(DefaultCompareValue, format, std::forward<Args>(args)...)
   { }
+  template <typename... Args>
+  Output(const std::exception& ex, std::format_string<Args...> format, Args... args)
+    : Output(-1, format, std::forward<Args>(args)...)
+  {
+    throw ex;
+  }
+  Output(const std::exception& ex) noexcept : Output(ex, "{}", ex.what()) { }
   // automatic conversion to int
   constexpr operator int() const noexcept { return cmp_; }
 };
@@ -106,26 +122,8 @@ using debug = Output<logging::level::debug>;
 using info = Output<logging::level::info>;
 using note = Output<logging::level::note>;
 using warning = Output<logging::level::warning>;
-using error = Output<logging::level::error>;
-class fatal : public Output<logging::level::fatal>
-{
-protected:
-  constexpr int default_cmp() const noexcept override
-  {
-    // fail with -1 by default
-    return -1;
-  }
-
-public:
-  using Output::Output;
-  template <typename... Args>
-  fatal(const std::exception& ex, std::format_string<Args...> format, Args... args)
-    : fatal(format, std::forward<Args>(args)...)
-  {
-    throw ex;
-  }
-  fatal(const std::exception& ex) noexcept : fatal(ex, "{}", ex.what()) { }
-};
+using error = Output<logging::level::error, -1>;
+using fatal = Output<logging::level::fatal, -1>;
 template <typename... Args>
 inline constexpr void check_fatal(bool condition, std::format_string<Args...> format, Args... args)
   DEBUG_NOEXCEPT_OFF
