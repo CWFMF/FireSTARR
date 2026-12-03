@@ -122,72 +122,59 @@ using note = Output<logging::level::note>;
 using warning = Output<logging::level::warning>;
 using error = Output<logging::level::error, -1>;
 using fatal = Output<logging::level::fatal, -1>;
+template <bool Verbose, logging::level LogLevel, logging::level ErrorLevel = LogLevel>
+class OutputIf : public Output<ErrorLevel, -1>
+{
+public:
+  template <typename... Args>
+  OutputIf(const int cmp, std::format_string<Args...> format, Args... args) noexcept
+    : Output<ErrorLevel, -1>(cmp, format, std::forward<Args>(args)...)
+  { }
+  template <typename... Args>
+  OutputIf(
+    const char* name,
+    const int cmp,
+    std::format_string<Args...> format,
+    Args... args
+  ) noexcept
+    : OutputIf(cmp, format, std::forward<Args>(args)...)
+  {
+    if constexpr (Verbose)
+    {
+      std::ignore = Output<LogLevel>("{:s} matches", name);
+    }
+  }
+  OutputIf(const bool lhs, const bool rhs, const char* name) noexcept
+    : OutputIf(
+        name,
+        cmp_as_int(lhs, rhs),
+        "Expected {:s} to be {:s} but got {:s}",
+        name,
+        bool_as_char(lhs),
+        bool_as_char(rhs)
+      )
+  { }
+  OutputIf(const char* lhs, const char* rhs, const char* name) noexcept
+    : OutputIf(name, strcmp(lhs, rhs), "Expected {:s} to be {:s} got {:s}", name, rhs, lhs)
+  { }
+  template <typename T>
+  OutputIf(const T lhs, const T rhs, const char* name) noexcept
+    : OutputIf(name, cmp_as_int(lhs, rhs), "Expected {:s} to be {} but got {}", name, rhs, lhs)
+  { }
+  template <class T>
+    requires HasValue<T>
+  OutputIf(const T lhs, const T rhs, const char* name) DEBUG_NOEXCEPT_OFF
+    : OutputIf(as_value(lhs), as_value(rhs), name)
+  { }
+};
 // HACK: should act the same but name reads better
-using check_fatal = Output<logging::level::fatal, -1>;
-template <typename T>
-inline void check_equal(const T lhs, const T rhs, const char* name) DEBUG_NOEXCEPT_OFF
-{
-  check_fatal(lhs != rhs, "Expected {:s} to be {} but got {}", name, rhs, lhs);
-}
-inline void check_equal(const char* lhs, const char* rhs, const char* name) DEBUG_NOEXCEPT_OFF
-{
-  check_fatal(0 != strcmp(lhs, rhs), "Expected {:s} to be {:s} got {:s}", name, rhs, lhs);
-}
-inline void check_equal(const bool lhs, const bool rhs, const char* name) DEBUG_NOEXCEPT_OFF
-{
-  check_fatal(
-    lhs != rhs, "Expected {:s} to be {:s} but got {:s}", name, bool_as_char(lhs), bool_as_char(rhs)
-  );
-}
-template <typename T>
-inline int compare_equal(const T lhs, const T rhs, const char* name) DEBUG_NOEXCEPT_OFF
-{
-  const int cmp = cmp_as_int(lhs, rhs);
-  if (0 != cmp)
-  {
-    logging::error("Expected {:s} to be {} but got {}", name, rhs, lhs);
-  }
-  return cmp;
-}
-template <class T>
-  requires HasValue<T>
-inline int compare_equal(const T lhs, const T rhs, const char* name) DEBUG_NOEXCEPT_OFF
-{
-  return compare_equal(as_value(lhs), as_value(rhs), name);
-}
-inline int compare_equal(const char* lhs, const char* rhs, const char* name) DEBUG_NOEXCEPT_OFF
-{
-  const int cmp = strcmp(lhs, rhs);
-  if (0 != cmp)
-  {
-    logging::error("Expected {:s} to be {:s} got {:s}", name, rhs, lhs);
-  }
-  return cmp;
-}
-inline int compare_equal(const bool lhs, const bool rhs, const char* name) DEBUG_NOEXCEPT_OFF
-{
-  const int cmp = cmp_as_int(lhs, rhs);
-  if (0 != cmp)
-  {
-    logging::error(
-      "Expected {:s} to be {:s} but got {:s}", name, bool_as_char(lhs), bool_as_char(rhs)
-    );
-  }
-  return cmp;
-}
-template <logging::level LogLevel, class V>
-inline void check_equal_verbose(const V& lhs, const V& rhs, const char* name) DEBUG_NOEXCEPT_OFF
-{
-  check_equal(lhs, rhs, name);
-  std::ignore = Output<LogLevel>("{:s} matches", name);
-}
-template <logging::level LogLevel, class V>
-inline int compare_equal_verbose(const V& lhs, const V& rhs, const char* name) DEBUG_NOEXCEPT_OFF
-{
-  auto r = compare_equal(lhs, rhs, name);
-  std::ignore = Output<LogLevel>("{:s} matches", name);
-  return r;
-}
+using check_fatal = OutputIf<false, logging::level::fatal>;
+using check_equal = OutputIf<false, logging::level::fatal>;
+using compare_equal = OutputIf<false, logging::level::error>;
+template <logging::level LogLevel>
+using check_equal_verbose = OutputIf<true, LogLevel, logging::level::fatal>;
+template <logging::level LogLevel>
+using compare_equal_verbose = OutputIf<true, LogLevel, logging::level::error>;
 inline void check_tolerance(
   const MathSize epsilon,
   const MathSize lhs,
@@ -195,9 +182,9 @@ inline void check_tolerance(
   const char* name
 ) DEBUG_NOEXCEPT_OFF
 {
-  const auto difference = abs(lhs - rhs);
-  check_fatal(
-    difference >= epsilon,
+  const auto difference = lhs - rhs;
+  logging::check_fatal(
+    abs(difference) >= epsilon,
     "Difference too big for {:s}: ({:g} > {:g}) for {:g} vs {:g}",
     name,
     difference,
