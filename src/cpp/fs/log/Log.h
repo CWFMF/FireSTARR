@@ -110,6 +110,7 @@ public:
   Output(const std::exception& ex) noexcept : Output(ex, "{}", ex.what()) { }
   // automatic conversion to int
   constexpr operator int() const noexcept { return cmp_; }
+  string_view msg() const noexcept { return message_; }
 };
 // HACK: differentiate lower case same as other levels vs upper case class name
 template <logging::level LogLevel>
@@ -175,45 +176,40 @@ template <logging::level LogLevel>
 using check_equal_verbose = OutputIf<true, LogLevel, logging::level::fatal>;
 template <logging::level LogLevel>
 using compare_equal_verbose = OutputIf<true, LogLevel, logging::level::error>;
-inline void check_tolerance(
-  const MathSize epsilon,
-  const MathSize lhs,
-  const MathSize rhs,
-  const char* name
-) DEBUG_NOEXCEPT_OFF
+template <logging::level LogLevel>
+class check_by_tolerance : public OutputIf<false, LogLevel>
 {
-  const auto difference = lhs - rhs;
-  logging::check_fatal(
-    abs(difference) >= epsilon,
-    "Difference too big for {:s}: ({:g} > {:g}) for {:g} vs {:g}",
-    name,
-    difference,
-    epsilon,
-    rhs,
-    lhs
-  );
-}
-inline int compare_tolerance(
-  const MathSize epsilon,
-  const MathSize lhs,
-  const MathSize rhs,
-  const char* name
-) DEBUG_NOEXCEPT_OFF
-{
-  const auto difference = lhs - rhs;
-  if (abs(difference) >= epsilon)
-  {
-    logging::error(
-      "Difference too big for {:s}: ({:g} > {:g}) for {:g} vs {:g}",
-      name,
-      difference,
-      epsilon,
-      rhs,
-      lhs
-    );
-    return lhs < rhs ? -1 : 1;
-  }
-  return 0;
-}
+public:
+  template <typename... Args>
+  check_by_tolerance(
+    const MathSize epsilon,
+    const MathSize lhs,
+    const MathSize rhs,
+    std::format_string<Args...> format,
+    Args... args
+  ) noexcept
+    : OutputIf<false, LogLevel>(abs(lhs - rhs) >= epsilon, format, std::forward<Args>(args)...)
+  { }
+  check_by_tolerance(
+    const MathSize epsilon,
+    const MathSize lhs,
+    const MathSize rhs,
+    const char* name
+  ) noexcept
+    : check_by_tolerance(
+        epsilon,
+        lhs,
+        rhs,
+        "Difference too big for {:s}: ({:g} > {:g}) for {:g} vs {:g}",
+        name,
+        lhs - rhs,
+        epsilon,
+        rhs,
+        lhs
+      )
+  { }
+};
+using check_tolerance = check_by_tolerance<logging::level::fatal>;
+using compare_tolerance = check_by_tolerance<logging::level::error>;
 }
 #endif

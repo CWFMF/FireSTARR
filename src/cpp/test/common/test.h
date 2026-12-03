@@ -35,10 +35,11 @@ int compare_range(
     it.end(),
     0,
     first_non_zero,
-    [&](const auto& v) {
-      const auto msg = std::format("{} ({} = {})", name_fct, name_param, v);
-      const auto r = logging::compare_tolerance(epsilon, fct_a(v), fct_b(v), msg.c_str());
-      logging::verbose("{:s}", msg);
+    [&](const auto& v) -> int {
+      const auto r = logging::compare_tolerance(
+        epsilon, fct_a(v), fct_b(v), "{} ({} = {})", name_fct, name_param, v
+      );
+      logging::verbose("{:s}", r.msg());
       return r;
     }
   );
