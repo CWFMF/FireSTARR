@@ -123,13 +123,7 @@ using warning = Output<logging::level::warning>;
 using error = Output<logging::level::error, -1>;
 using fatal = Output<logging::level::fatal, -1>;
 // HACK: should act the same but name reads better
-using fatal_if = Output<logging::level::fatal, -1>;
-template <typename... Args>
-inline constexpr void check_fatal(bool condition, std::format_string<Args...> format, Args... args)
-  DEBUG_NOEXCEPT_OFF
-{
-  fatal_if(condition, format, std::forward<Args>(args)...);
-}
+using check_fatal = Output<logging::level::fatal, -1>;
 template <typename T>
 inline void check_equal(const T lhs, const T rhs, const char* name) DEBUG_NOEXCEPT_OFF
 {
