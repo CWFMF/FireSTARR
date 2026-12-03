@@ -46,42 +46,40 @@ int open_log_file(const char* filename) noexcept;
 int close_log_file() noexcept;
 // use [[nodiscard]] so we notice if output is used directly somewhere
 // since we're not checking log level at this point the message can be resolved to a string
-[[nodiscard]] string output_no_check(logging::level log_level, const string msg) DEBUG_NOEXCEPT_OFF;
+void output_no_check(logging::level log_level, const string msg) DEBUG_NOEXCEPT_OFF;
 template <typename... Args>
-[[nodiscard]] inline string output_no_check(
+inline void output_no_check(
   logging::level log_level,
   std::format_string<Args...> format,
   Args... args
 ) DEBUG_NOEXCEPT_OFF
 {
-  return output_no_check(log_level, std::format(format, std::forward<Args>(args)...));
+  output_no_check(log_level, std::format(format, std::forward<Args>(args)...));
 }
 // HACK: if this is a class then we can subclass it for different things
 template <logging::level LogLevel, int DefaultCompareValue = 0>
 class Output
 {
   template <typename... Args>
-  [[nodiscard]] inline string output(std::format_string<Args...> format, Args... args)
-    DEBUG_NOEXCEPT_OFF
+  inline void output(std::format_string<Args...> format, Args... args) DEBUG_NOEXCEPT_OFF
   {
     if constexpr (0 == DefaultCompareValue)
     {
       if (should_not_log(LogLevel))
       {
-        return "";
+        return;
       }
     }
     else
     {
       if (0 == cmp_)
       {
-        return "";
+        return;
       }
     }
-    return output_no_check(LogLevel, format, std::forward<Args>(args)...);
+    output_no_check(LogLevel, format, std::forward<Args>(args)...);
   }
   int cmp_{DefaultCompareValue};
-  string message_;
 
 public:
   virtual ~Output() = default;
@@ -93,9 +91,10 @@ public:
   auto operator<=>(const Output& rhs) const noexcept = delete;
   // HACK: log as a side effect of instantiation
   template <typename... Args>
-  Output(int cmp, std::format_string<Args...> format, Args... args)
-    : cmp_{cmp}, message_{output(format, std::forward<Args>(args)...)}
-  { }
+  Output(int cmp, std::format_string<Args...> format, Args... args) : cmp_{cmp}
+  {
+    output(format, std::forward<Args>(args)...);
+  }
   // HACK: log as a side effect of instantiation
   template <typename... Args>
   Output(std::format_string<Args...> format, Args... args)
@@ -110,7 +109,6 @@ public:
   Output(const std::exception& ex) noexcept : Output(ex, "{}", ex.what()) { }
   // automatic conversion to int
   constexpr operator int() const noexcept { return cmp_; }
-  string_view msg() const noexcept { return message_; }
 };
 // HACK: differentiate lower case same as other levels vs upper case class name
 template <logging::level LogLevel>
@@ -142,7 +140,7 @@ public:
   {
     if constexpr (Verbose)
     {
-      std::ignore = Output<LogLevel>("{:s} matches", name);
+      Output<LogLevel>("{:s} matches", name);
     }
   }
   OutputIf(const bool lhs, const bool rhs, const char* name) noexcept
