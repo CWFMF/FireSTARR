@@ -83,13 +83,6 @@ class Output
   int cmp_{DefaultCompareValue};
   string message_;
 
-protected:
-  // HACK: log as a side effect of instantiation
-  template <typename... Args>
-  Output(int cmp, std::format_string<Args...> format, Args... args)
-    : cmp_{cmp}, message_{output(format, std::forward<Args>(args)...)}
-  { }
-
 public:
   virtual ~Output() = default;
   Output() = delete;
@@ -98,6 +91,11 @@ public:
   Output& operator=(Output&& rhs) = delete;
   Output& operator=(const Output& rhs) = delete;
   auto operator<=>(const Output& rhs) const noexcept = delete;
+  // HACK: log as a side effect of instantiation
+  template <typename... Args>
+  Output(int cmp, std::format_string<Args...> format, Args... args)
+    : cmp_{cmp}, message_{output(format, std::forward<Args>(args)...)}
+  { }
   // HACK: log as a side effect of instantiation
   template <typename... Args>
   Output(std::format_string<Args...> format, Args... args)
@@ -124,15 +122,13 @@ using note = Output<logging::level::note>;
 using warning = Output<logging::level::warning>;
 using error = Output<logging::level::error, -1>;
 using fatal = Output<logging::level::fatal, -1>;
+// HACK: should act the same but name reads better
+using fatal_if = Output<logging::level::fatal, -1>;
 template <typename... Args>
 inline constexpr void check_fatal(bool condition, std::format_string<Args...> format, Args... args)
   DEBUG_NOEXCEPT_OFF
 {
-  if (!condition)
-  {
-    return;
-  }
-  fatal(format, std::forward<Args>(args)...);
+  fatal_if(condition, format, std::forward<Args>(args)...);
 }
 template <typename T>
 inline void check_equal(const T lhs, const T rhs, const char* name) DEBUG_NOEXCEPT_OFF
