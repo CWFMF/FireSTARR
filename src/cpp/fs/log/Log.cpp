@@ -76,7 +76,7 @@ void handle_tiff_error(const char* module, const char* const fmt, va_list args)
     iss << module << ": ";
   }
   iss << buffer;
-  std::ignore = output(logging::level::error, "{}", iss.str());
+  std::ignore = output<logging::level::error>("{}", iss.str());
 }
 int open_log_file(const char* filename) noexcept
 {

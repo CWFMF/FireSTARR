@@ -30,7 +30,7 @@ static constexpr auto EPSILON = static_cast<MathSize>(1e-1);
 std::tuple<const FuelType*, const FuelType*> by_name(const string name);
 int do_compare_values(const auto& lhs, const auto& rhs, const char* name)
 {
-  return logging::compare_equal_verbose(logging::level::debug, lhs, rhs, name);
+  return logging::compare_equal_verbose<logging::level::debug>(lhs, rhs, name);
 }
 int cmp_int(int& lhs, int rhs);
 int cmp_int(int& lhs, const std::partial_ordering& rhs);
@@ -110,12 +110,12 @@ auto compare_fuel(
   cmp(r, a.duffDepth(), b.duffDepth(), "duffDepth");
   cmp_int(
     r,
-    testing::compare_duff("duffDmcType", *a.duffDmcType(), *b.duffDmcType(), logging::level::debug)
+    testing::compare_duff<logging::level::debug>("duffDmcType", *a.duffDmcType(), *b.duffDmcType())
   );
   cmp_int(
     r,
-    testing::compare_duff(
-      "duffFfmcType", *a.duffFfmcType(), *b.duffFfmcType(), logging::level::debug
+    testing::compare_duff<logging::level::debug>(
+      "duffFfmcType", *a.duffFfmcType(), *b.duffFfmcType()
     )
   );
   cmp(r, a.ffmcRatio(), b.ffmcRatio(), "ffmcRatio");
