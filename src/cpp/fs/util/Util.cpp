@@ -55,6 +55,12 @@ FileList find_rasters(const string_view dir, const YearSize year)
   }
   return files;
 }
+ptr<const char> bool_as_char(const bool b) noexcept
+{
+  static constexpr auto TRUE = "true";
+  static constexpr auto FALSE = "false";
+  return b ? TRUE : FALSE;
+}
 bool directory_exists(const char* dir) noexcept
 {
   struct stat dir_info{};
