@@ -56,72 +56,76 @@ template <typename... Args>
 {
   return output_no_check(log_level, std::format(format, std::forward<Args>(args)...));
 }
-template <typename... Args>
-[[nodiscard]] inline string output(
-  logging::level log_level,
-  std::format_string<Args...> format,
-  Args... args
-) DEBUG_NOEXCEPT_OFF
+// HACK: if this is a class then we can subclass it for different things
+template <logging::level LogLevel>
+class Output
 {
-  if (logging::level::fatal != log_level && should_not_log(log_level))
+  template <typename... Args>
+  [[nodiscard]] inline string output(std::format_string<Args...> format, Args... args)
+    DEBUG_NOEXCEPT_OFF
   {
-    return "";
+    if (logging::level::fatal != LogLevel && should_not_log(LogLevel))
+    {
+      return "";
+    }
+    return output_no_check(LogLevel, format, std::forward<Args>(args)...);
   }
-  return output_no_check(log_level, format, std::forward<Args>(args)...);
-}
-template <typename... Args>
-inline void extensive(std::format_string<Args...> format, Args... args) DEBUG_NOEXCEPT_OFF
+  int cmp_{0};
+  string message_;
+
+protected:
+  virtual constexpr int default_cmp() const noexcept { return 0; }
+  // HACK: log as a side effect of instantiation
+  template <typename... Args>
+  Output(int cmp, std::format_string<Args...> format, Args... args)
+    : cmp_{cmp}, message_{output(format, std::forward<Args>(args)...)}
+  { }
+
+public:
+  virtual ~Output() = default;
+  Output() = delete;
+  Output(Output&& rhs) = delete;
+  Output(const Output& rhs) = delete;
+  Output& operator=(Output&& rhs) = delete;
+  Output& operator=(const Output& rhs) = delete;
+  auto operator<=>(const Output& rhs) const noexcept = delete;
+  // HACK: log as a side effect of instantiation
+  template <typename... Args>
+  Output(std::format_string<Args...> format, Args... args)
+    : Output(default_cmp(), format, std::forward<Args>(args)...)
+  { }
+  // automatic conversion to int
+  constexpr operator int() const noexcept { return cmp_; }
+};
+// HACK: differentiate lower case same as other levels vs upper case class name
+template <logging::level LogLevel>
+using output = Output<LogLevel>;
+using extensive = Output<logging::level::extensive>;
+using verbose = Output<logging::level::verbose>;
+using debug = Output<logging::level::debug>;
+using info = Output<logging::level::info>;
+using note = Output<logging::level::note>;
+using warning = Output<logging::level::warning>;
+using error = Output<logging::level::error>;
+class fatal : public Output<logging::level::fatal>
 {
-  std::ignore = output(logging::level::extensive, format, std::forward<Args>(args)...);
-}
-template <typename... Args>
-inline void verbose(std::format_string<Args...> format, Args... args) DEBUG_NOEXCEPT_OFF
-{
-  std::ignore = output(logging::level::verbose, format, std::forward<Args>(args)...);
-}
-template <typename... Args>
-inline void debug(std::format_string<Args...> format, Args... args) DEBUG_NOEXCEPT_OFF
-{
-  std::ignore = output(logging::level::debug, format, std::forward<Args>(args)...);
-}
-template <typename... Args>
-inline void info(std::format_string<Args...> format, Args... args) DEBUG_NOEXCEPT_OFF
-{
-  std::ignore = output(logging::level::info, format, std::forward<Args>(args)...);
-}
-template <typename... Args>
-inline void note(std::format_string<Args...> format, Args... args) DEBUG_NOEXCEPT_OFF
-{
-  std::ignore = output(logging::level::note, format, std::forward<Args>(args)...);
-}
-template <typename... Args>
-inline void warning(std::format_string<Args...> format, Args... args) DEBUG_NOEXCEPT_OFF
-{
-  std::ignore = output(logging::level::warning, format, std::forward<Args>(args)...);
-}
-template <typename... Args>
-inline void error(std::format_string<Args...> format, Args... args) DEBUG_NOEXCEPT_OFF
-{
-  std::ignore = output(logging::level::error, format, std::forward<Args>(args)...);
-}
-template <typename... Args>
-inline int fatal(std::format_string<Args...> format, Args... args) DEBUG_NOEXCEPT_OFF
-{
-  std::ignore = output(logging::level::fatal, format, std::forward<Args>(args)...);
-  return -1;
-}
-inline int fatal(const std::exception& ex) DEBUG_NOEXCEPT_OFF
-{
-  std::ignore = output(logging::level::fatal, "{:s}", ex.what());
-  return -1;
-}
-template <typename... Args>
-inline int fatal(const std::exception& ex, std::format_string<Args...> format, Args... args)
-  DEBUG_NOEXCEPT_OFF
-{
-  std::ignore = output(logging::level::fatal, format, std::forward<Args>(args)...);
-  return fatal(ex);
-}
+protected:
+  constexpr int default_cmp() const noexcept override
+  {
+    // fail with -1 by default
+    return -1;
+  }
+
+public:
+  using Output::Output;
+  template <typename... Args>
+  fatal(const std::exception& ex, std::format_string<Args...> format, Args... args)
+    : fatal(format, std::forward<Args>(args)...)
+  {
+    throw ex;
+  }
+  fatal(const std::exception& ex) noexcept : fatal(ex, "{}", ex.what()) { }
+};
 template <typename... Args>
 inline constexpr void check_fatal(bool condition, std::format_string<Args...> format, Args... args)
   DEBUG_NOEXCEPT_OFF
@@ -183,27 +187,17 @@ inline int compare_equal(const bool lhs, const bool rhs, const char* name) DEBUG
   }
   return cmp;
 }
-template <class V>
-inline void check_equal_verbose(
-  const logging::level log_level,
-  const V& lhs,
-  const V& rhs,
-  const char* name
-) DEBUG_NOEXCEPT_OFF
+template <logging::level LogLevel, class V>
+inline void check_equal_verbose(const V& lhs, const V& rhs, const char* name) DEBUG_NOEXCEPT_OFF
 {
   check_equal(lhs, rhs, name);
-  std::ignore = output(log_level, "{:s} matches", name);
+  std::ignore = Output<LogLevel>("{:s} matches", name);
 }
-template <class V>
-inline int compare_equal_verbose(
-  const logging::level log_level,
-  const V& lhs,
-  const V& rhs,
-  const char* name
-) DEBUG_NOEXCEPT_OFF
+template <logging::level LogLevel, class V>
+inline int compare_equal_verbose(const V& lhs, const V& rhs, const char* name) DEBUG_NOEXCEPT_OFF
 {
   auto r = compare_equal(lhs, rhs, name);
-  std::ignore = output(log_level, "{:s} matches", name);
+  std::ignore = Output<LogLevel>("{:s} matches", name);
   return r;
 }
 inline void check_tolerance(

@@ -43,25 +43,20 @@ int compare_range(
     }
   );
 }
-template <class TypeA, class TypeB>
-int compare_duff(
-  const string name,
-  const TypeA& a,
-  const TypeB& b,
-  const logging::level log_level = logging::level::info
-)
+template <logging::level LogLevel = logging::level::info, class TypeA, class TypeB>
+int compare_duff(const string name, const TypeA& a, const TypeB& b)
 {
   static constexpr int RESOLUTION = 10000;
   static constexpr MathSize RANGE = 250.0;
   // check %, so 1 decimal is fine
   static constexpr auto EPSILON = static_cast<MathSize>(1e-1);
-  std::ignore = logging::output(log_level, "Checking {:s}", name);
-  logging::check_equal_verbose(logging::level::debug, as_value(a.ash), as_value(b.ash), "ash");
-  logging::check_equal_verbose(logging::level::debug, as_value(a.rho), as_value(b.rho), "rho");
-  logging::check_equal_verbose(logging::level::debug, as_value(a.b0), as_value(b.b0), "b0");
-  logging::check_equal_verbose(logging::level::debug, as_value(a.b1), as_value(b.b1), "b1");
-  logging::check_equal_verbose(logging::level::debug, as_value(a.b2), as_value(b.b2), "b2");
-  logging::check_equal_verbose(logging::level::debug, as_value(a.b3), as_value(b.b3), "b3");
+  std::ignore = logging::output<LogLevel>("Checking {:s}", name);
+  logging::check_equal_verbose<logging::level::debug>(as_value(a.ash), as_value(b.ash), "ash");
+  logging::check_equal_verbose<logging::level::debug>(as_value(a.rho), as_value(b.rho), "rho");
+  logging::check_equal_verbose<logging::level::debug>(as_value(a.b0), as_value(b.b0), "b0");
+  logging::check_equal_verbose<logging::level::debug>(as_value(a.b1), as_value(b.b1), "b1");
+  logging::check_equal_verbose<logging::level::debug>(as_value(a.b2), as_value(b.b2), "b2");
+  logging::check_equal_verbose<logging::level::debug>(as_value(a.b3), as_value(b.b3), "b3");
   for (auto i = 0; i < RESOLUTION; ++i)
   {
     const MathSize mc = RANGE * i / RESOLUTION;
@@ -72,6 +67,12 @@ int compare_duff(
   }
   return 0;
 }
+// // HACK: change order of template arguments so we can have a default
+// template <class TypeA, class TypeB, logging::level LogLevel = logging::level::info>
+// int compare_duff(const string name, const TypeA& a, const TypeB& b)
+// {
+//   compare_duff <
+// }
 // FIX: this was used to compare to the old template version, but now just
 //      compares each Duff to itself
 int test_duff();
