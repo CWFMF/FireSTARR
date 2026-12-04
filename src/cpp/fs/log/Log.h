@@ -83,6 +83,7 @@ public:
   auto operator<=>(const Output& rhs) const noexcept = delete;
   // HACK: log as a side effect of instantiation
   Output(int cmp, std::function<string()> create_msg) : cmp_{cmp} { output(create_msg); }
+  Output(std::function<string()> create_msg) : Output(DefaultCompareValue, create_msg) { }
   template <typename... Args>
   Output(int cmp, std::format_string<Args...> format, Args... args)
     : Output(cmp, [&]() { return std::format(format, std::forward<Args>(args)...); })
@@ -117,6 +118,9 @@ template <bool Verbose, logging::level LogLevel, logging::level ErrorLevel = Log
 class OutputIf : public Output<ErrorLevel, -1>
 {
 public:
+  OutputIf(int cmp, std::function<string()> create_msg)
+    : Output<ErrorLevel, -1>(cmp, create_msg) { }
+  OutputIf(std::function<string()> create_msg) : Output<ErrorLevel, -1>(create_msg) { }
   template <typename... Args>
   OutputIf(const int cmp, std::format_string<Args...> format, Args... args) noexcept
     : Output<ErrorLevel, -1>(cmp, format, std::forward<Args>(args)...)

@@ -307,19 +307,15 @@ void Model::findStarts(const XYIdx& location)
     ++range;
   }
   logging::check_fatal(starts_.empty(), "Fuel grid is empty");
-  if (should_log(logging::level::info))
-  {
-    auto fct_log = [&]() {
-      stringstream iss{};
-      iss << std::format("Using {:d} start locations:\n", ignitionScenarios());
-      for (const auto& s : starts_)
-      {
-        iss << std::format("\t{:d}, {:d}\n", s.x_value(), s.y_value());
-      }
-      return iss.str();
-    };
-    logging::info("{}", fct_log());
-  }
+  logging::info([&]() {
+    stringstream iss{};
+    iss << std::format("Using {:d} start locations:\n", ignitionScenarios());
+    for (const auto& s : starts_)
+    {
+      iss << std::format("\t{:d}, {:d}\n", s.x_value(), s.y_value());
+    }
+    return iss.str();
+  });
 }
 void Model::findAllStarts()
 {
