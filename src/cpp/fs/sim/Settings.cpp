@@ -378,19 +378,15 @@ Settings::Settings(const string dir_binary, const string dir_root) noexcept
     }
     if (!settings_.first.empty())
     {
-      if (logging::should_log(logging::level::warning))
-      {
-        auto fct_log = [&]() {
-          stringstream iss{};
-          iss << std::format("Unused settings in settings file {:s}", filename);
-          for (const auto& kv : settings_.first)
-          {
-            iss << std::format("{:s} = {:s}", kv.first, kv.second);
-          }
-          return iss.str();
-        };
-        logging::output_no_check(logging::level::warning, fct_log);
-      }
+      logging::warning([&]() {
+        stringstream iss{};
+        iss << std::format("Unused settings in settings file {:s}", filename);
+        for (const auto& kv : settings_.first)
+        {
+          iss << std::format("{:s} = {:s}", kv.first, kv.second);
+        }
+        return iss.str();
+      });
     }
   }
   catch (const std::exception&)
