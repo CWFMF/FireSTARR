@@ -114,6 +114,8 @@ using note = Output<logging::level::note>;
 using warning = Output<logging::level::warning>;
 using error = Output<logging::level::error, -1>;
 using fatal = Output<logging::level::fatal, -1>;
+// HACK: dynamically picking log level is a pain without this
+int log_at_level(const logging::level log_level, std::function<string()> create_msg);
 template <bool Verbose, logging::level LogLevel, logging::level ErrorLevel = LogLevel>
 class OutputIf : public Output<ErrorLevel, -1>
 {

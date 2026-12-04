@@ -160,4 +160,30 @@ void output_no_check(const logging::level log_level, std::function<string()> cre
     exit(fatal(ex));
   }
 }
+int log_at_level(const logging::level log_level, std::function<string()> create_msg)
+{
+  switch (log_level)
+  {
+    case logging::level::extensive:
+      return extensive(create_msg);
+    case logging::level::verbose:
+      return verbose(create_msg);
+    case logging::level::debug:
+      return debug(create_msg);
+    case logging::level::info:
+      return info(create_msg);
+    case logging::level::note:
+      return note(create_msg);
+    case logging::level::warning:
+      return warning(create_msg);
+    case logging::level::error:
+      return error(create_msg);
+    case logging::level::fatal:
+      return fatal(create_msg);
+    case logging::level::silent:
+      return 0;
+  }
+  // should be no way to get this far, so this is an error
+  return -1;
+}
 }

@@ -490,7 +490,8 @@ Scenario* Scenario::run(map<DurationSize, shared_ptr<ProbabilityMap>>* probabili
   const auto completed = ++COMPLETED;
   // HACK: use + to pull value out of atomic
   const auto count = (settings.is_surface()) ? model_->scenarioCount() : (+COUNT);
-  auto fct_log = [&]() {
+  const auto log_level = (0 == (completed % 1000)) ? logging::level::note : logging::level::info;
+  logging::log_at_level(log_level, [&]() {
     if (settings.is_surface())
     {
       const auto ratio_done = static_cast<MathSize>(completed) / static_cast<MathSize>(count);
@@ -525,15 +526,7 @@ Scenario* Scenario::run(map<DurationSize, shared_ptr<ProbabilityMap>>* probabili
       );
 #endif
     }
-  };
-  if (0 == (completed % 1000))
-  {
-    logging::note(std::function<string()>(fct_log));
-  }
-  else
-  {
-    logging::info(std::function<string()>(fct_log));
-  }
+  });
   ran_ = true;
 #ifdef DEBUG_PROBABILITY
   // nice to have this get output when debugging, but only need it in extreme cases
