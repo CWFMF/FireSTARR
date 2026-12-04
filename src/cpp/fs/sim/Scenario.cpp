@@ -493,42 +493,43 @@ Scenario* Scenario::run(map<DurationSize, shared_ptr<ProbabilityMap>>* probabili
   const auto log_level = (0 == (completed % 1000)) ? logging::level::note : logging::level::info;
   if (logging::should_log(log_level))
   {
-    if (settings.is_surface())
-    {
-      const auto ratio_done = static_cast<MathSize>(completed) / static_cast<MathSize>(count);
-      const auto s = model_->runTime().count();
-      const auto r =
-        static_cast<size_t>(static_cast<MathSize>(s) / ratio_done) - static_cast<size_t>(s);
-      logging::output_no_check(
-        log_level,
-        "{:s} [{:d} of {:d}] ({:0.2f}%) <{:d} : {:d} remaining> Completed with final size {:0.1f} ha",
-        log_prefix_,
-        completed,
-        count,
-        100 * ratio_done,
-        s,
-        r,
-        currentFireSize()
-      );
-    }
-    else
-    {
+    auto fct_log = [&]() {
+      if (settings.is_surface())
+      {
+        const auto ratio_done = static_cast<MathSize>(completed) / static_cast<MathSize>(count);
+        const auto s = model_->runTime().count();
+        const auto r =
+          static_cast<size_t>(static_cast<MathSize>(s) / ratio_done) - static_cast<size_t>(s);
+        return std::format(
+          "{:s} [{:d} of {:d}] ({:0.2f}%) <{:d} : {:d} remaining> Completed with final size {:0.1f} ha",
+          log_prefix_,
+          completed,
+          count,
+          100 * ratio_done,
+          s,
+          r,
+          currentFireSize()
+        );
+      }
+      else
+      {
 #ifdef NDEBUG
-      logging::output_no_check(
-        log_level,
-        "{:s} [{:d} of {:d}] Completed with final size {:0.1f} ha",
-        log_prefix_,
-        completed,
-        count,
-        currentFireSize()
-      );
+        return std::format(
+          "{:s} [{:d} of {:d}] Completed with final size {:0.1f} ha",
+          log_prefix_,
+          completed,
+          count,
+          currentFireSize()
+        );
 #else
-      // try to make output consistent if in debug mode
-      logging::output_no_check(
-        log_level, "{:s} Completed with final size {:0.1f} ha", log_prefix_, currentFireSize()
-      );
+        // try to make output consistent if in debug mode
+        return std::format(
+          "{:s} Completed with final size {:0.1f} ha", log_prefix_, currentFireSize()
+        );
 #endif
-    }
+      }
+    };
+    logging::output_no_check(log_level, "{}", fct_log());
   }
   ran_ = true;
 #ifdef DEBUG_PROBABILITY
