@@ -46,22 +46,14 @@ int open_log_file(const char* filename) noexcept;
 int close_log_file() noexcept;
 // use [[nodiscard]] so we notice if output is used directly somewhere
 // since we're not checking log level at this point the message can be resolved to a string
-void output_no_check(logging::level log_level, const string msg) DEBUG_NOEXCEPT_OFF;
-template <typename... Args>
-inline void output_no_check(
-  logging::level log_level,
-  std::format_string<Args...> format,
-  Args... args
-) DEBUG_NOEXCEPT_OFF
-{
-  output_no_check(log_level, std::format(format, std::forward<Args>(args)...));
-}
+void output_no_check(logging::level log_level, std::function<string()> create_msg)
+  DEBUG_NOEXCEPT_OFF;
 // HACK: if this is a class then we can subclass it for different things
 template <logging::level LogLevel, int DefaultCompareValue = 0>
 class Output
 {
   template <typename... Args>
-  inline void output(std::format_string<Args...> format, Args... args) DEBUG_NOEXCEPT_OFF
+  inline void output(std::function<string()> create_msg) DEBUG_NOEXCEPT_OFF
   {
     if constexpr (0 == DefaultCompareValue)
     {
@@ -77,7 +69,7 @@ class Output
         return;
       }
     }
-    output_no_check(LogLevel, format, std::forward<Args>(args)...);
+    output_no_check(LogLevel, create_msg);
   }
   int cmp_{DefaultCompareValue};
 
@@ -90,11 +82,11 @@ public:
   Output& operator=(const Output& rhs) = delete;
   auto operator<=>(const Output& rhs) const noexcept = delete;
   // HACK: log as a side effect of instantiation
+  Output(int cmp, std::function<string()> create_msg) : cmp_{cmp} { output(create_msg); }
   template <typename... Args>
-  Output(int cmp, std::format_string<Args...> format, Args... args) : cmp_{cmp}
-  {
-    output(format, std::forward<Args>(args)...);
-  }
+  Output(int cmp, std::format_string<Args...> format, Args... args)
+    : Output(cmp, [&]() { return std::format(format, std::forward<Args>(args)...); })
+  { }
   // HACK: log as a side effect of instantiation
   template <typename... Args>
   Output(std::format_string<Args...> format, Args... args)

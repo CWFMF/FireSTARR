@@ -529,7 +529,7 @@ Scenario* Scenario::run(map<DurationSize, shared_ptr<ProbabilityMap>>* probabili
 #endif
       }
     };
-    logging::output_no_check(log_level, "{}", fct_log());
+    logging::output_no_check(log_level, fct_log);
   }
   ran_ = true;
 #ifdef DEBUG_PROBABILITY
