@@ -354,9 +354,11 @@ void Model::makeStarts(
     const auto s = burned.size();
     if (1 >= s)
     {
-      logging::note(
-        "Converting perimeter into point since size is {:d} cell{:s}", s, (1 == s ? "" : "s")
-      );
+      logging::note([&]() -> string {
+        return std::format(
+          "Converting perimeter into point since size is {:d} cell{:s}", s, (1 == s ? "" : "s")
+        );
+      });
       // use whatever the one cell is instead of the lat/long
       if (1 == s)
       {

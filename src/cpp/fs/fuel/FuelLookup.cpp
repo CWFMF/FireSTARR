@@ -503,7 +503,7 @@ public:
     {
       for (const auto& name : kv.second)
       {
-        logging::note("{:d} => {:s}", kv.first, name.c_str());
+        logging::note("{:d} => {:s}", kv.first, name);
       }
     }
   }
