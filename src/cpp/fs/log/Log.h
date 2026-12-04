@@ -49,7 +49,11 @@ int close_log_file() noexcept;
 void output_no_check(logging::level log_level, std::function<string()> create_msg)
   DEBUG_NOEXCEPT_OFF;
 // HACK: if this is a class then we can subclass it for different things
-template <logging::level LogLevel, int DefaultCompareValue = 0>
+template <
+  logging::level LogLevel,
+  int DefaultCompareValue = 0,
+  bool Verbose = false,
+  logging::level ErrorLevel = LogLevel>
 class Output
 {
   template <typename... Args>
@@ -102,6 +106,57 @@ public:
   Output(const std::exception& ex) noexcept : Output(ex, "{}", ex.what()) { }
   // automatic conversion to int
   constexpr operator int() const noexcept { return cmp_; }
+  // OutputIf functions
+  template <typename... Args>
+  Output(
+    std::function<string()> get_name,
+    const int cmp,
+    std::format_string<Args...> format,
+    Args... args
+  ) noexcept
+    : Output(cmp, format, std::forward<Args>(args)...)
+  {
+    if constexpr (Verbose)
+    {
+      Output<LogLevel>("{:s} matches", get_name());
+    }
+  }
+  Output(const bool lhs, const bool rhs, const char* name) noexcept
+    : Output(
+        [&]() -> string { return name; },
+        cmp_as_int(lhs, rhs),
+        "Expected {:s} to be {:s} but got {:s}",
+        name,
+        bool_as_char(lhs),
+        bool_as_char(rhs)
+      )
+  { }
+  Output(const char* lhs, const char* rhs, const char* name) noexcept
+    : Output(
+        [&]() -> string { return name; },
+        strcmp(lhs, rhs),
+        "Expected {:s} to be {:s} got {:s}",
+        name,
+        rhs,
+        lhs
+      )
+  { }
+  template <typename T>
+  Output(const T lhs, const T rhs, const char* name) noexcept
+    : Output(
+        [&]() -> string { return name; },
+        cmp_as_int(lhs, rhs),
+        "Expected {:s} to be {} but got {}",
+        name,
+        rhs,
+        lhs
+      )
+  { }
+  template <class T>
+    requires HasValue<T>
+  Output(const T lhs, const T rhs, const char* name) DEBUG_NOEXCEPT_OFF
+    : Output(as_value(lhs), as_value(rhs), name)
+  { }
 };
 // HACK: differentiate lower case same as other levels vs upper case class name
 template <logging::level LogLevel>
@@ -116,64 +171,18 @@ using error = Output<logging::level::error, -1>;
 using fatal = Output<logging::level::fatal, -1>;
 // HACK: dynamically picking log level is a pain without this
 int log_at_level(const logging::level log_level, std::function<string()> create_msg);
-template <bool Verbose, logging::level LogLevel, logging::level ErrorLevel = LogLevel>
-class OutputIf : public Output<ErrorLevel, -1>
-{
-public:
-  OutputIf(int cmp, std::function<string()> create_msg)
-    : Output<ErrorLevel, -1>(cmp, create_msg) { }
-  OutputIf(std::function<string()> create_msg) : Output<ErrorLevel, -1>(create_msg) { }
-  template <typename... Args>
-  OutputIf(const int cmp, std::format_string<Args...> format, Args... args) noexcept
-    : Output<ErrorLevel, -1>(cmp, format, std::forward<Args>(args)...)
-  { }
-  template <typename... Args>
-  OutputIf(
-    const char* name,
-    const int cmp,
-    std::format_string<Args...> format,
-    Args... args
-  ) noexcept
-    : OutputIf(cmp, format, std::forward<Args>(args)...)
-  {
-    if constexpr (Verbose)
-    {
-      Output<LogLevel>("{:s} matches", name);
-    }
-  }
-  OutputIf(const bool lhs, const bool rhs, const char* name) noexcept
-    : OutputIf(
-        name,
-        cmp_as_int(lhs, rhs),
-        "Expected {:s} to be {:s} but got {:s}",
-        name,
-        bool_as_char(lhs),
-        bool_as_char(rhs)
-      )
-  { }
-  OutputIf(const char* lhs, const char* rhs, const char* name) noexcept
-    : OutputIf(name, strcmp(lhs, rhs), "Expected {:s} to be {:s} got {:s}", name, rhs, lhs)
-  { }
-  template <typename T>
-  OutputIf(const T lhs, const T rhs, const char* name) noexcept
-    : OutputIf(name, cmp_as_int(lhs, rhs), "Expected {:s} to be {} but got {}", name, rhs, lhs)
-  { }
-  template <class T>
-    requires HasValue<T>
-  OutputIf(const T lhs, const T rhs, const char* name) DEBUG_NOEXCEPT_OFF
-    : OutputIf(as_value(lhs), as_value(rhs), name)
-  { }
-};
+template <logging::level LogLevel, bool Verbose = false, logging::level ErrorLevel = LogLevel>
+using OutputIf = Output<LogLevel, -1, Verbose, ErrorLevel>;
 // HACK: should act the same but name reads better
-using check_fatal = OutputIf<false, logging::level::fatal>;
-using check_equal = OutputIf<false, logging::level::fatal>;
-using compare_equal = OutputIf<false, logging::level::error>;
+using check_fatal = OutputIf<logging::level::fatal>;
+using check_equal = OutputIf<logging::level::fatal>;
+using compare_equal = OutputIf<logging::level::error>;
 template <logging::level LogLevel>
-using check_equal_verbose = OutputIf<true, LogLevel, logging::level::fatal>;
+using check_equal_verbose = OutputIf<LogLevel, true, logging::level::fatal>;
 template <logging::level LogLevel>
-using compare_equal_verbose = OutputIf<true, LogLevel, logging::level::error>;
+using compare_equal_verbose = OutputIf<LogLevel, true, logging::level::error>;
 template <logging::level LogLevel>
-class check_by_tolerance : public OutputIf<false, LogLevel>
+class check_by_tolerance : public OutputIf<LogLevel>
 {
 public:
   template <typename... Args>
@@ -184,7 +193,7 @@ public:
     std::format_string<Args...> format,
     Args... args
   ) noexcept
-    : OutputIf<false, LogLevel>(abs(lhs - rhs) >= epsilon, format, std::forward<Args>(args)...)
+    : OutputIf<LogLevel>(abs(lhs - rhs) >= epsilon, format, std::forward<Args>(args)...)
   { }
   check_by_tolerance(
     const MathSize epsilon,

@@ -79,7 +79,9 @@ void make_directory(const char* dir) noexcept
   {
     if (ec)
     {
-      exit(logging::fatal("Error {:d} creating directory {:s}", ec.value(), dir));
+      exit(logging::fatal([&]() -> string {
+        return std::format("Error {:d} creating directory {:s}", ec.value(), dir);
+      }));
     }
     struct stat dir_info{};
     if (stat(dir, &dir_info) != 0)
