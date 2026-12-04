@@ -133,10 +133,12 @@ inline string format_log_message(const char* prefix, const string msg)
   iss << prefix << msg;
   return iss.str();
 }
-void output_no_check(const logging::level log_level, const string msg) DEBUG_NOEXCEPT_OFF
+void output_no_check(const logging::level log_level, std::function<string()> create_msg)
+  DEBUG_NOEXCEPT_OFF
 {
   try
   {
+    const auto msg = create_msg();
     auto msg_fmt = format_log_message(LOG_LABELS[static_cast<int>(log_level)], msg);
     scoped_lock lock{mutex_};
     cout << msg_fmt << "\n";

@@ -389,7 +389,7 @@ Settings::Settings(const string dir_binary, const string dir_root) noexcept
           }
           return iss.str();
         };
-        logging::output_no_check(logging::level::warning, "{}", fct_log());
+        logging::output_no_check(logging::level::warning, fct_log);
       }
     }
   }
