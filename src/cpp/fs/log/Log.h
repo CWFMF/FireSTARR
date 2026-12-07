@@ -113,32 +113,73 @@ public:
   Output(const std::exception& ex) noexcept : Output([&]() -> string { return ex.what(); }, ex) { }
   // automatic conversion to int
   constexpr operator int() const noexcept { return cmp_; }
+};
+// use class to hide other constructors for things that are supposed to be comparisons
+template <
+  logging::level LogLevel,
+  int DefaultCompareValue = 0,
+  logging::level ErrorLevel = LogLevel>
+class OutputIf : public Output<LogLevel, DefaultCompareValue, ErrorLevel>
+{
+public:
   // OutputIf functions
-  template <class F, typename... Args>
+  template <class F>
     requires StringFunction<F>
-  Output(const int cmp, std::format_string<Args...> format, Args... args) noexcept
-    : Output(cmp, format, std::forward<Args>(args)...)
+  OutputIf(const int cmp, const F& create_message) noexcept
+    : Output<LogLevel, -1, LogLevel>(create_message, cmp)
   { }
-  Output(const bool lhs, const bool rhs, const char* name) noexcept
-    : Output(
-        cmp_as_int(lhs, rhs),
-        "Expected {:s} to be {:s} but got {:s}",
-        name,
-        bool_as_char(lhs),
-        bool_as_char(rhs)
-      )
+  template <typename... Args>
+  OutputIf(const int cmp, std::format_string<Args...> format, Args... args) noexcept
+    : OutputIf<LogLevel, DefaultCompareValue, ErrorLevel>(cmp, [&]() {
+        return std::format(format, std::forward<Args>(args)...);
+      })
   { }
-  Output(const char* lhs, const char* rhs, const char* name) noexcept
-    : Output(strcmp(lhs, rhs), "Expected {:s} to be {:s} got {:s}", name, rhs, lhs)
+  ///////////////
+  // use function returning name for comparison failure message
+  template <class F>
+    requires StringFunction<F>
+  OutputIf(const bool lhs, const bool rhs, const F& get_name) noexcept
+    : OutputIf(cmp_as_int(lhs, rhs), [&]() {
+        return std::format(
+          "Expected {:s} to be {:s} but got {:s}", get_name(), bool_as_char(lhs), bool_as_char(rhs)
+        );
+      })
+  { }
+  template <class F>
+    requires StringFunction<F>
+  OutputIf(const char* lhs, const char* rhs, const F& get_name) noexcept
+    : OutputIf(strcmp(lhs, rhs), [&]() {
+        return std::format("Expected {:s} to be {:s} got {:s}", get_name(), rhs, lhs);
+      })
+  { }
+  template <class F, typename T>
+    requires StringFunction<F>
+  OutputIf(const T lhs, const T rhs, const F& get_name) noexcept
+    : OutputIf(cmp_as_int(lhs, rhs), [&]() {
+        return std::format("Expected {:s} to be {} but got {}", get_name(), rhs, lhs);
+      })
+  { }
+  template <class F, class T>
+    requires StringFunction<F> && HasValue<T>
+  OutputIf(const T lhs, const T rhs, const F& get_name) DEBUG_NOEXCEPT_OFF
+    : OutputIf(as_value(lhs), as_value(rhs), get_name)
+  { }
+  ///////////////
+  // convert constant name into function returning it
+  OutputIf(const bool lhs, const bool rhs, const char* name) noexcept
+    : OutputIf(lhs, rhs, [&]() -> string { return name; })
+  { }
+  OutputIf(const char* lhs, const char* rhs, const char* name) noexcept
+    : OutputIf(lhs, rhs, [&]() -> string { return name; })
   { }
   template <typename T>
-  Output(const T lhs, const T rhs, const char* name) noexcept
-    : Output(cmp_as_int(lhs, rhs), "Expected {:s} to be {} but got {}", name, rhs, lhs)
+  OutputIf(const T lhs, const T rhs, const char* name) noexcept
+    : OutputIf(lhs, rhs, [&]() -> string { return name; })
   { }
   template <class T>
     requires HasValue<T>
-  Output(const T lhs, const T rhs, const char* name) DEBUG_NOEXCEPT_OFF
-    : Output(as_value(lhs), as_value(rhs), name)
+  OutputIf(const T lhs, const T rhs, const char* name) DEBUG_NOEXCEPT_OFF
+    : OutputIf(lhs, rhs, [&]() -> string { return name; })
   { }
 };
 // HACK: differentiate lower case same as other levels vs upper case class name
@@ -182,34 +223,31 @@ static int log_at_level(const logging::level log_level, const F& create_msg)
   return -1;
 }
 // HACK: should act the same but name reads better
-using check_fatal = Output<logging::level::fatal, -1>;
-using check_equal = Output<logging::level::fatal, -1>;
-using compare_equal = Output<logging::level::error, -1>;
+using check_fatal = OutputIf<logging::level::fatal, -1>;
+using check_equal = OutputIf<logging::level::fatal, -1>;
+using compare_equal = OutputIf<logging::level::error, -1>;
 template <logging::level LogLevel>
-class check_by_tolerance : public Output<LogLevel, -1, LogLevel>
+class check_by_tolerance : public OutputIf<LogLevel, -1, LogLevel>
 {
 public:
   template <class F>
     requires StringFunction<F>
   check_by_tolerance(
-    const F& get_name,
     const MathSize epsilon,
     const MathSize lhs,
-    const MathSize rhs
+    const MathSize rhs,
+    const F& get_name
   ) noexcept
-    : Output<LogLevel, -1, LogLevel>(
-        [&]() {
-          return std::format(
-            "Difference too big for {:s}: ({:g} > {:g}) for {:g} vs {:g}",
-            get_name(),
-            lhs - rhs,
-            epsilon,
-            rhs,
-            lhs
-          );
-        },
-        abs(lhs - rhs) >= epsilon
-      )
+    : OutputIf<LogLevel, -1, LogLevel>(abs(lhs - rhs) >= epsilon, [&]() {
+        return std::format(
+          "Difference too big for {:s}: ({:g} > {:g}) for {:g} vs {:g}",
+          get_name(),
+          lhs - rhs,
+          epsilon,
+          rhs,
+          lhs
+        );
+      })
   { }
   check_by_tolerance(
     const MathSize epsilon,
@@ -217,7 +255,7 @@ public:
     const MathSize rhs,
     const char* name
   ) noexcept
-    : check_by_tolerance([&]() -> string { return name; }, epsilon, lhs, rhs)
+    : check_by_tolerance(epsilon, lhs, rhs, [&]() -> string { return name; })
   { }
 };
 using check_tolerance = check_by_tolerance<logging::level::fatal>;
