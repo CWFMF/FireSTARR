@@ -183,19 +183,22 @@ template <logging::level LogLevel>
 class check_by_tolerance : public Output<LogLevel, -1, false, LogLevel>
 {
 public:
-  template <typename... Args>
   check_by_tolerance(
+    std::function<string()> get_name,
     const MathSize epsilon,
     const MathSize lhs,
-    const MathSize rhs,
-    std::format_string<Args...> format,
-    Args... args
+    const MathSize rhs
   ) noexcept
-    : Output<LogLevel, -1, false, LogLevel>(
-        abs(lhs - rhs) >= epsilon,
-        format,
-        std::forward<Args>(args)...
-      )
+    : Output<LogLevel, -1, false, LogLevel>(abs(lhs - rhs) >= epsilon, [&]() {
+        return std::format(
+          "Difference too big for {:s}: ({:g} > {:g}) for {:g} vs {:g}",
+          get_name(),
+          lhs - rhs,
+          epsilon,
+          rhs,
+          lhs
+        );
+      })
   { }
   check_by_tolerance(
     const MathSize epsilon,
@@ -203,17 +206,7 @@ public:
     const MathSize rhs,
     const char* name
   ) noexcept
-    : check_by_tolerance(
-        epsilon,
-        lhs,
-        rhs,
-        "Difference too big for {:s}: ({:g} > {:g}) for {:g} vs {:g}",
-        name,
-        lhs - rhs,
-        epsilon,
-        rhs,
-        lhs
-      )
+    : check_by_tolerance([&]() -> string { return name; }, epsilon, lhs, rhs)
   { }
 };
 using check_tolerance = check_by_tolerance<logging::level::fatal>;
