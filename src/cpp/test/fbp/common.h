@@ -30,7 +30,12 @@ static constexpr auto EPSILON = static_cast<MathSize>(1e-1);
 std::tuple<const FuelType*, const FuelType*> by_name(const string name);
 int do_compare_values(const auto& lhs, const auto& rhs, const char* name)
 {
-  return logging::compare_equal_verbose<logging::level::debug>(lhs, rhs, name);
+  const int r = logging::compare_equal(lhs, rhs, name);
+  if (0 == r)
+  {
+    logging::debug("{:s} matches", name);
+  }
+  return r;
 }
 int cmp_int(int& lhs, int rhs);
 int cmp_int(int& lhs, const std::partial_ordering& rhs);

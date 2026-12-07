@@ -212,10 +212,6 @@ using check_fatal = Output<logging::level::fatal, -1>;
 using check_equal = Output<logging::level::fatal, -1>;
 using compare_equal = Output<logging::level::error, -1>;
 template <logging::level LogLevel>
-using check_equal_verbose = Output<LogLevel, -1, true, logging::level::fatal>;
-template <logging::level LogLevel>
-using compare_equal_verbose = Output<LogLevel, -1, true, logging::level::error>;
-template <logging::level LogLevel>
 class check_by_tolerance : public Output<LogLevel, -1, false, LogLevel>
 {
 public:
