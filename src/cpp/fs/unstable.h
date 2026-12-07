@@ -18,6 +18,7 @@
 #include <cmath>
 // HACK: M_PI not showing up on Windows
 #ifndef M_PI
+// NOLINTNEXTLINE
 #include <math.h>
 #endif
 void setfperrors();
