@@ -3,7 +3,6 @@
 #define FS_TEST_H
 #include "../../fs/log/Log.h"
 #include "../../fs/sim/ArgumentParser.h"
-#include "../../fs/sim/Settings.h"
 #include "../../fs/unstable.h"
 namespace fs::testing
 {
