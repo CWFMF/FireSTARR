@@ -573,8 +573,9 @@ vector<int> get_nd_values() noexcept
   logging::check_equal(nd_values.size(), nd_values_generated.size(), "nd_values.size()");
   for (size_t i = 0; i < nd_values.size(); ++i)
   {
-    const auto s = std::format("nd_values {}", i);
-    logging::check_equal(nd_values[i], nd_values_generated[i], s.c_str());
+    logging::check_equal(nd_values[i], nd_values_generated[i], [&]() -> string {
+      return std::format("nd_values {}", i);
+    });
   }
   // generated from:
   const auto s = format_list(nd_values);
@@ -606,6 +607,10 @@ int compare_fuel_valid_by_name(const string name, const F& create_msg)
 {
   auto [f_a, f_b] = by_name(name);
   return compare_fuel_valid(name, f_a, f_b, create_msg);
+}
+int compare_fuel_valid_by_name(const string name, const char* msg)
+{
+  return compare_fuel_valid_by_name(name, [&]() -> string { return msg; });
 }
 const FuelCompareOptions& fuel_compare_default()
 {
