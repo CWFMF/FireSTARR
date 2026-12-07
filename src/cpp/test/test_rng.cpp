@@ -127,8 +127,9 @@ int test_rng()
   {
     if (thresholds[i] != expected[i])
     {
-      const auto msg = std::format("random number {:d}", i);
-      logging::check_equal(thresholds[i], expected[i], msg.c_str());
+      logging::check_equal(thresholds[i], expected[i], [&]() -> string {
+        return std::format("random number {:d}", i);
+      });
     }
   }
   logging::info("RNG matches expected values", expected.size());
