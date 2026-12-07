@@ -51,7 +51,6 @@ void output_no_check(logging::level log_level, const string msg) DEBUG_NOEXCEPT_
 template <
   logging::level LogLevel,
   int DefaultCompareValue = 0,
-  bool Verbose = false,
   logging::level ErrorLevel = LogLevel>
 class Output
 {
@@ -117,22 +116,11 @@ public:
   // OutputIf functions
   template <class F, typename... Args>
     requires StringFunction<F>
-  Output(
-    const F& get_name,
-    const int cmp,
-    std::format_string<Args...> format,
-    Args... args
-  ) noexcept
+  Output(const int cmp, std::format_string<Args...> format, Args... args) noexcept
     : Output(cmp, format, std::forward<Args>(args)...)
-  {
-    if constexpr (Verbose)
-    {
-      Output<LogLevel>("{:s} matches", get_name());
-    }
-  }
+  { }
   Output(const bool lhs, const bool rhs, const char* name) noexcept
     : Output(
-        [&]() -> string { return name; },
         cmp_as_int(lhs, rhs),
         "Expected {:s} to be {:s} but got {:s}",
         name,
@@ -141,25 +129,11 @@ public:
       )
   { }
   Output(const char* lhs, const char* rhs, const char* name) noexcept
-    : Output(
-        [&]() -> string { return name; },
-        strcmp(lhs, rhs),
-        "Expected {:s} to be {:s} got {:s}",
-        name,
-        rhs,
-        lhs
-      )
+    : Output(strcmp(lhs, rhs), "Expected {:s} to be {:s} got {:s}", name, rhs, lhs)
   { }
   template <typename T>
   Output(const T lhs, const T rhs, const char* name) noexcept
-    : Output(
-        [&]() -> string { return name; },
-        cmp_as_int(lhs, rhs),
-        "Expected {:s} to be {} but got {}",
-        name,
-        rhs,
-        lhs
-      )
+    : Output(cmp_as_int(lhs, rhs), "Expected {:s} to be {} but got {}", name, rhs, lhs)
   { }
   template <class T>
     requires HasValue<T>
@@ -212,7 +186,7 @@ using check_fatal = Output<logging::level::fatal, -1>;
 using check_equal = Output<logging::level::fatal, -1>;
 using compare_equal = Output<logging::level::error, -1>;
 template <logging::level LogLevel>
-class check_by_tolerance : public Output<LogLevel, -1, false, LogLevel>
+class check_by_tolerance : public Output<LogLevel, -1, LogLevel>
 {
 public:
   template <class F>
@@ -223,7 +197,7 @@ public:
     const MathSize lhs,
     const MathSize rhs
   ) noexcept
-    : Output<LogLevel, -1, false, LogLevel>(
+    : Output<LogLevel, -1, LogLevel>(
         [&]() {
           return std::format(
             "Difference too big for {:s}: ({:g} > {:g}) for {:g} vs {:g}",
