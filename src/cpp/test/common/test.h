@@ -1,8 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 #ifndef FS_TEST_H
 #define FS_TEST_H
-#include <concepts>
-#include <numeric>
 #include "../../fs/log/Log.h"
 #include "../../fs/sim/ArgumentParser.h"
 #include "../../fs/sim/Settings.h"
@@ -37,7 +35,12 @@ int compare_range(
     first_non_zero,
     [&](const auto& v) -> int {
       return logging::compare_tolerance(
-        epsilon, fct_a(v), fct_b(v), "{} ({} = {})", name_fct, name_param, v
+        std::function<string()>([&]() -> string {
+          return std::format("{} ({} = {})", name_fct, name_param, v);
+        }),
+        epsilon,
+        fct_a(v),
+        fct_b(v)
       );
     }
   );
@@ -59,9 +62,11 @@ int compare_duff(const string name, const TypeA& a, const TypeB& b)
   for (auto i = 0; i < RESOLUTION; ++i)
   {
     const MathSize mc = RANGE * i / RESOLUTION;
-    const auto msg = std::format("probability of survival (mc = {})", mc);
     logging::check_tolerance(
-      EPSILON, a.probabilityOfSurvival(mc), b.probabilityOfSurvival(mc), msg.c_str()
+      [&]() { return std::format("probability of survival (mc = {})", mc); },
+      EPSILON,
+      a.probabilityOfSurvival(mc),
+      b.probabilityOfSurvival(mc)
     );
   }
   return 0;
