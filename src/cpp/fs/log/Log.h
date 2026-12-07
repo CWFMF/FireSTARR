@@ -92,30 +92,30 @@ public:
   // HACK: log as a side effect of instantiation
   template <class F>
     requires StringFunction<F>
-  Output(int cmp, const F& create_msg) : cmp_{cmp}
+  Output(const F& create_msg, int cmp = DefaultCompareValue) : cmp_{cmp}
   {
     output(create_msg);
   }
-  template <class F>
-    requires StringFunction<F>
-  Output(const F& create_msg) : Output(DefaultCompareValue, create_msg)
-  { }
   template <typename... Args>
   Output(int cmp, std::format_string<Args...> format, Args... args)
-    : Output(cmp, [&]() { return std::format(format, std::forward<Args>(args)...); })
+    : Output([&]() -> string { return std::format(format, std::forward<Args>(args)...); }, cmp)
   { }
-  // HACK: log as a side effect of instantiation
+  // uses DefaultCompareValue
   template <typename... Args>
   Output(std::format_string<Args...> format, Args... args)
-    : Output(DefaultCompareValue, format, std::forward<Args>(args)...)
+    : Output([&]() -> string { return std::format(format, std::forward<Args>(args)...); })
   { }
-  template <typename... Args>
-  Output(const std::exception& ex, std::format_string<Args...> format, Args... args)
-    : Output(-1, format, std::forward<Args>(args)...)
+  template <class F, typename... Args>
+    requires StringFunction<F>
+  Output(const F& create_message, const std::exception& ex) : Output(create_message, -1)
   {
     throw ex;
   }
-  Output(const std::exception& ex) noexcept : Output(ex, "{}", ex.what()) { }
+  template <typename... Args>
+  Output(const std::exception& ex, std::format_string<Args...> format, Args... args)
+    : Output([&]() -> string { return std::format(format, std::forward<Args>(args)...); }, ex)
+  { }
+  Output(const std::exception& ex) noexcept : Output([&]() -> string { return ex.what(); }, ex) { }
   // automatic conversion to int
   constexpr operator int() const noexcept { return cmp_; }
   // OutputIf functions
@@ -231,16 +231,19 @@ public:
     const MathSize lhs,
     const MathSize rhs
   ) noexcept
-    : Output<LogLevel, -1, false, LogLevel>(abs(lhs - rhs) >= epsilon, [&]() {
-        return std::format(
-          "Difference too big for {:s}: ({:g} > {:g}) for {:g} vs {:g}",
-          get_name(),
-          lhs - rhs,
-          epsilon,
-          rhs,
-          lhs
-        );
-      })
+    : Output<LogLevel, -1, false, LogLevel>(
+        [&]() {
+          return std::format(
+            "Difference too big for {:s}: ({:g} > {:g}) for {:g} vs {:g}",
+            get_name(),
+            lhs - rhs,
+            epsilon,
+            rhs,
+            lhs
+          );
+        },
+        abs(lhs - rhs) >= epsilon
+      )
   { }
   check_by_tolerance(
     const MathSize epsilon,
