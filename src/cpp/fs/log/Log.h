@@ -44,10 +44,13 @@ inline bool should_not_log(const logging::level log_level) noexcept
 }
 int open_log_file(const char* filename) noexcept;
 int close_log_file() noexcept;
+template <typename T>
+concept StringFunction = requires(const T& t) {
+  { t() } -> std::convertible_to<string>;
+};
 // use [[nodiscard]] so we notice if output is used directly somewhere
 // since we're not checking log level at this point the message can be resolved to a string
-void output_no_check(logging::level log_level, std::function<string()> create_msg)
-  DEBUG_NOEXCEPT_OFF;
+void output_no_check(logging::level log_level, const string msg) DEBUG_NOEXCEPT_OFF;
 // HACK: if this is a class then we can subclass it for different things
 template <
   logging::level LogLevel,
@@ -56,8 +59,9 @@ template <
   logging::level ErrorLevel = LogLevel>
 class Output
 {
-  template <typename... Args>
-  inline void output(std::function<string()> create_msg) DEBUG_NOEXCEPT_OFF
+  template <typename F, typename... Args>
+    requires StringFunction<F>
+  inline void output(const F& create_msg) DEBUG_NOEXCEPT_OFF
   {
     if constexpr (0 == DefaultCompareValue)
     {
@@ -73,7 +77,7 @@ class Output
         return;
       }
     }
-    output_no_check(LogLevel, create_msg);
+    output_no_check(LogLevel, create_msg());
   }
   int cmp_{DefaultCompareValue};
 
@@ -86,8 +90,16 @@ public:
   Output& operator=(const Output& rhs) = delete;
   auto operator<=>(const Output& rhs) const noexcept = delete;
   // HACK: log as a side effect of instantiation
-  Output(int cmp, std::function<string()> create_msg) : cmp_{cmp} { output(create_msg); }
-  Output(std::function<string()> create_msg) : Output(DefaultCompareValue, create_msg) { }
+  template <class F>
+    requires StringFunction<F>
+  Output(int cmp, const F& create_msg) : cmp_{cmp}
+  {
+    output(create_msg);
+  }
+  template <class F>
+    requires StringFunction<F>
+  Output(const F& create_msg) : Output(DefaultCompareValue, create_msg)
+  { }
   template <typename... Args>
   Output(int cmp, std::format_string<Args...> format, Args... args)
     : Output(cmp, [&]() { return std::format(format, std::forward<Args>(args)...); })
@@ -107,9 +119,10 @@ public:
   // automatic conversion to int
   constexpr operator int() const noexcept { return cmp_; }
   // OutputIf functions
-  template <typename... Args>
+  template <class F, typename... Args>
+    requires StringFunction<F>
   Output(
-    std::function<string()> get_name,
+    const F& get_name,
     const int cmp,
     std::format_string<Args...> format,
     Args... args
@@ -170,7 +183,34 @@ using warning = Output<logging::level::warning>;
 using error = Output<logging::level::error, -1>;
 using fatal = Output<logging::level::fatal, -1>;
 // HACK: dynamically picking log level is a pain without this
-int log_at_level(const logging::level log_level, std::function<string()> create_msg);
+template <class F>
+  requires StringFunction<F>
+static int log_at_level(const logging::level log_level, const F& create_msg)
+{
+  switch (log_level)
+  {
+    case logging::level::extensive:
+      return extensive(create_msg);
+    case logging::level::verbose:
+      return verbose(create_msg);
+    case logging::level::debug:
+      return debug(create_msg);
+    case logging::level::info:
+      return info(create_msg);
+    case logging::level::note:
+      return note(create_msg);
+    case logging::level::warning:
+      return warning(create_msg);
+    case logging::level::error:
+      return error(create_msg);
+    case logging::level::fatal:
+      return fatal(create_msg);
+    case logging::level::silent:
+      return 0;
+  }
+  // should be no way to get this far, so this is an error
+  return -1;
+}
 // HACK: should act the same but name reads better
 using check_fatal = Output<logging::level::fatal, -1>;
 using check_equal = Output<logging::level::fatal, -1>;
@@ -183,8 +223,10 @@ template <logging::level LogLevel>
 class check_by_tolerance : public Output<LogLevel, -1, false, LogLevel>
 {
 public:
+  template <class F>
+    requires StringFunction<F>
   check_by_tolerance(
-    std::function<string()> get_name,
+    const F& get_name,
     const MathSize epsilon,
     const MathSize lhs,
     const MathSize rhs

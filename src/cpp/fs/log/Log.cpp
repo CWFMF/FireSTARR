@@ -133,12 +133,10 @@ inline string format_log_message(const char* prefix, const string msg)
   iss << prefix << msg;
   return iss.str();
 }
-void output_no_check(const logging::level log_level, std::function<string()> create_msg)
-  DEBUG_NOEXCEPT_OFF
+void output_no_check(const logging::level log_level, const string msg) DEBUG_NOEXCEPT_OFF
 {
   try
   {
-    const auto msg = create_msg();
     auto msg_fmt = format_log_message(LOG_LABELS[static_cast<int>(log_level)], msg);
     scoped_lock lock{mutex_};
     cout << msg_fmt << "\n";
@@ -159,31 +157,5 @@ void output_no_check(const logging::level log_level, std::function<string()> cre
   {
     exit(fatal(ex));
   }
-}
-int log_at_level(const logging::level log_level, std::function<string()> create_msg)
-{
-  switch (log_level)
-  {
-    case logging::level::extensive:
-      return extensive(create_msg);
-    case logging::level::verbose:
-      return verbose(create_msg);
-    case logging::level::debug:
-      return debug(create_msg);
-    case logging::level::info:
-      return info(create_msg);
-    case logging::level::note:
-      return note(create_msg);
-    case logging::level::warning:
-      return warning(create_msg);
-    case logging::level::error:
-      return error(create_msg);
-    case logging::level::fatal:
-      return fatal(create_msg);
-    case logging::level::silent:
-      return 0;
-  }
-  // should be no way to get this far, so this is an error
-  return -1;
 }
 }

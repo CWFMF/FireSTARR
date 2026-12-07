@@ -35,9 +35,7 @@ int compare_range(
     first_non_zero,
     [&](const auto& v) -> int {
       return logging::compare_tolerance(
-        std::function<string()>([&]() -> string {
-          return std::format("{} ({} = {})", name_fct, name_param, v);
-        }),
+        [&]() -> string { return std::format("{} ({} = {})", name_fct, name_param, v); },
         epsilon,
         fct_a(v),
         fct_b(v)
