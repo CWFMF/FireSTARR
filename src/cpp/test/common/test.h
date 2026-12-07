@@ -51,12 +51,12 @@ int compare_duff(const string name, const TypeA& a, const TypeB& b)
   // check %, so 1 decimal is fine
   static constexpr auto EPSILON = static_cast<MathSize>(1e-1);
   logging::output<LogLevel>("Checking {:s}", name);
-  logging::check_equal_verbose<logging::level::debug>(as_value(a.ash), as_value(b.ash), "ash");
-  logging::check_equal_verbose<logging::level::debug>(as_value(a.rho), as_value(b.rho), "rho");
-  logging::check_equal_verbose<logging::level::debug>(as_value(a.b0), as_value(b.b0), "b0");
-  logging::check_equal_verbose<logging::level::debug>(as_value(a.b1), as_value(b.b1), "b1");
-  logging::check_equal_verbose<logging::level::debug>(as_value(a.b2), as_value(b.b2), "b2");
-  logging::check_equal_verbose<logging::level::debug>(as_value(a.b3), as_value(b.b3), "b3");
+  logging::check_equal(as_value(a.ash), as_value(b.ash), "ash");
+  logging::check_equal(as_value(a.rho), as_value(b.rho), "rho");
+  logging::check_equal(as_value(a.b0), as_value(b.b0), "b0");
+  logging::check_equal(as_value(a.b1), as_value(b.b1), "b1");
+  logging::check_equal(as_value(a.b2), as_value(b.b2), "b2");
+  logging::check_equal(as_value(a.b3), as_value(b.b3), "b3");
   for (auto i = 0; i < RESOLUTION; ++i)
   {
     const MathSize mc = RANGE * i / RESOLUTION;
