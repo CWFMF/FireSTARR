@@ -28,20 +28,32 @@ using fs::fuel::StandardFuel;
 // check %, so 1 decimal is fine
 static constexpr auto EPSILON = static_cast<MathSize>(1e-1);
 std::tuple<const FuelType*, const FuelType*> by_name(const string name);
-int do_compare_values(const auto& lhs, const auto& rhs, const char* name)
+template <class F>
+  requires StringFunction<F>
+int do_compare_values(const auto& lhs, const auto& rhs, const F& get_name)
 {
-  const int r = logging::compare_equal(lhs, rhs, name);
+  const int r = logging::compare_equal(lhs, rhs, get_name);
   if (0 == r)
   {
-    logging::debug("{:s} matches", name);
+    logging::debug("{:s} matches", get_name());
   }
   return r;
 }
+int do_compare_values(const auto& lhs, const auto& rhs, const char* name)
+{
+  return do_compare_values(lhs, rhs, [&]() -> string { return name; });
+}
 int cmp_int(int& lhs, int rhs);
 int cmp_int(int& lhs, const std::partial_ordering& rhs);
+template <class F>
+  requires StringFunction<F>
+int cmp(int& r, const auto& lhs, const auto& rhs, const F& get_name)
+{
+  return cmp_int(r, do_compare_values(lhs, rhs, get_name));
+}
 int cmp(int& r, const auto& lhs, const auto& rhs, const char* name)
 {
-  return cmp_int(r, do_compare_values(lhs, rhs, name));
+  return cmp(r, lhs, rhs, [&]() -> string { return name; });
 }
 template <typename... Args>
 int cmp_tolerance(int& lhs, Args... args)
@@ -55,12 +67,29 @@ int cmp_range(int& lhs, Args... args)
 {
   return cmp_int(lhs, compare_range(args...));
 }
+template <class F>
+  requires StringFunction<F>
 int compare_fuel_valid(
   const string name,
   const FuelType* f_a,
   const FuelType* f_b,
-  const char* msg = ""
-);
+  const F& create_msg
+)
+{
+  const FuelType& a = *f_a;
+  const FuelType& b = *f_b;
+  logging::info([&]() -> string { return std::format("Checking {:s}: {:s}", name, create_msg()); });
+  //
+  // FuelType
+  //
+  const auto a0 = a.isValid();
+  const auto b0 = b.isValid();
+  int r{0};
+  cmp(r, a0, b0, "isValid");
+  cmp(r, a.name(), b.name(), "name");
+  cmp(r, a.code(), b.code(), "code");
+  return r;
+}
 // use vectors so FuelCompareOptions can assign any of these directly
 static const auto BUI_RANGE_DEFAULTS = range(0.0, 300.0, 13.0);
 static const auto DC_RANGE_DEFAULTS = range(0.0, 1000.0, 13.0);

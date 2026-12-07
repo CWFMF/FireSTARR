@@ -28,22 +28,6 @@ int cmp_int(int& lhs, const std::partial_ordering& rhs)
   lhs = 0 == lhs ? (std::is_lt(rhs) ? -1 : 1) : lhs;
   return lhs;
 }
-int compare_fuel_valid(const string name, const FuelType* f_a, const FuelType* f_b, const char* msg)
-{
-  const FuelType& a = *f_a;
-  const FuelType& b = *f_b;
-  logging::info("Checking {:s}: {:s}", name, msg);
-  //
-  // FuelType
-  //
-  const auto a0 = a.isValid();
-  const auto b0 = b.isValid();
-  int r{0};
-  cmp(r, a0, b0, "isValid");
-  cmp(r, a.name(), b.name(), "name");
-  cmp(r, a.code(), b.code(), "code");
-  return r;
-}
 int compare_spread(
   const string name,
   const FuelType* a,
@@ -128,28 +112,32 @@ int compare_spread(
       const FwiWeather weather{Weather::Invalid(), Ffmc{ffmc}, Dmc{dmc}, Dc{dc}};
       ++count_comparisons;
       logging::extensive("aspect {:d}", aspect);
-      const auto info = std::format(
-        "compare_spread() size failed for name: {:s}; ffmc:{:0.100g}; dmc:{:0.100g}; dc:{:0.100g}; nd:{:d}; slope:{:d}; aspect: {:d}",
-        name.c_str(),
-        ffmc,
-        dmc,
-        dc,
-        nd,
-        slope,
-        aspect
-      );
+      const auto make_info = [&]() -> string {
+        return std::format(
+          "compare_spread() size failed for name: {:s}; ffmc:{:0.100g}; dmc:{:0.100g}; dc:{:0.100g}; nd:{:d}; slope:{:d}; aspect: {:d}",
+          name,
+          ffmc,
+          dmc,
+          dc,
+          nd,
+          slope,
+          aspect
+        );
+      };
       // HACK: this constructor ignores fuel part of this
       const auto key = Cell::key(Cell::hashCell(slope, aspect, static_cast<FuelCodeSize>(0)));
       const SpreadInfo spread_a{a, TIME, MIN_ROS, CELL_SIZE, key, nd, weather, weather};
       const SpreadInfo spread_b{b, TIME, MIN_ROS, CELL_SIZE, key, nd, weather, weather};
       int r{0};
       auto do_cmp = [&](const auto& lhs, const auto& rhs, const auto& for_value) {
-        const auto s = std::format("{} {}", info, for_value);
-        return cmp(r, lhs, rhs, s.c_str());
+        return cmp(r, lhs, rhs, [&]() -> string {
+          return std::format("{} {}", make_info(), for_value);
+        });
       };
       auto do_cmp_tolerance = [&](const auto& lhs, const auto& rhs, const auto& for_value) {
-        const auto s = std::format("{} {}", info, for_value);
-        return cmp_tolerance(r, lhs, rhs, s.c_str());
+        return cmp_tolerance(r, lhs, rhs, [&]() -> string {
+          return std::format("{} {}", make_info(), for_value);
+        });
       };
       do_cmp(spread_a.foliarMoisture(), spread_b.foliarMoisture(), "foliarMoisture");
       do_cmp(
@@ -352,20 +340,30 @@ int compare_fuel_basic(
   static const auto n_cfb = RANGE_CFB.size();
   const auto n_loop = n_nd * n_bui * n_dc * n_isi;
   const auto n_total = n_loop + n_mc_fraction + n_wind_speed + n_bui_effect + n_cfb;
-  const auto msg = std::format(
-    "(({} nds X {} buis X {} dcs X {} isis) + {} mc_fractions + {} wind_speeds' + {} bui_effects + {} cfbs = {} combinations",
-    n_nd,
-    n_bui,
-    n_dc,
-    n_isi,
-    n_mc_fraction,
-    n_wind_speed,
-    n_bui_effect,
-    n_cfb,
-    n_total
-  );
   int r{0};
-  cmp_int(r, compare_fuel_valid(name, f_a, f_b, msg.c_str()));
+  cmp_int(
+    r,
+    compare_fuel_valid(
+      name,
+      f_a,
+      f_b,
+      [&]() -> string {
+        return std::format(
+          "(({} nds X {} buis X {} dcs X {} isis) + {} mc_fractions + {} wind_speeds' + {} bui_effects + {} cfbs = {} combinations",
+          n_nd,
+          n_bui,
+          n_dc,
+          n_isi,
+          n_mc_fraction,
+          n_wind_speed,
+          n_bui_effect,
+          n_cfb,
+          n_total
+        );
+        ;
+      }
+    )
+  );
   //
   // FuelType
   //
@@ -602,10 +600,12 @@ vector<int> get_nd_values() noexcept
 #endif
   return subset;
 }
-int compare_fuel_valid_by_name(const string name, const char* msg)
+template <class F>
+  requires StringFunction<F>
+int compare_fuel_valid_by_name(const string name, const F& create_msg)
 {
   auto [f_a, f_b] = by_name(name);
-  return compare_fuel_valid(name, f_a, f_b, msg);
+  return compare_fuel_valid(name, f_a, f_b, create_msg);
 }
 const FuelCompareOptions& fuel_compare_default()
 {
