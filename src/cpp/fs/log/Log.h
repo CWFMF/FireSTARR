@@ -171,18 +171,16 @@ using error = Output<logging::level::error, -1>;
 using fatal = Output<logging::level::fatal, -1>;
 // HACK: dynamically picking log level is a pain without this
 int log_at_level(const logging::level log_level, std::function<string()> create_msg);
-template <logging::level LogLevel, bool Verbose = false, logging::level ErrorLevel = LogLevel>
-using OutputIf = Output<LogLevel, -1, Verbose, ErrorLevel>;
 // HACK: should act the same but name reads better
-using check_fatal = OutputIf<logging::level::fatal>;
-using check_equal = OutputIf<logging::level::fatal>;
-using compare_equal = OutputIf<logging::level::error>;
+using check_fatal = Output<logging::level::fatal, -1>;
+using check_equal = Output<logging::level::fatal, -1>;
+using compare_equal = Output<logging::level::error, -1>;
 template <logging::level LogLevel>
-using check_equal_verbose = OutputIf<LogLevel, true, logging::level::fatal>;
+using check_equal_verbose = Output<LogLevel, -1, true, logging::level::fatal>;
 template <logging::level LogLevel>
-using compare_equal_verbose = OutputIf<LogLevel, true, logging::level::error>;
+using compare_equal_verbose = Output<LogLevel, -1, true, logging::level::error>;
 template <logging::level LogLevel>
-class check_by_tolerance : public OutputIf<LogLevel>
+class check_by_tolerance : public Output<LogLevel, -1, false, LogLevel>
 {
 public:
   template <typename... Args>
@@ -193,7 +191,11 @@ public:
     std::format_string<Args...> format,
     Args... args
   ) noexcept
-    : OutputIf<LogLevel>(abs(lhs - rhs) >= epsilon, format, std::forward<Args>(args)...)
+    : Output<LogLevel, -1, false, LogLevel>(
+        abs(lhs - rhs) >= epsilon,
+        format,
+        std::forward<Args>(args)...
+      )
   { }
   check_by_tolerance(
     const MathSize epsilon,
