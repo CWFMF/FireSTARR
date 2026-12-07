@@ -6,6 +6,10 @@
 #include "../types/Radians.h"
 namespace fs
 {
+template <typename T>
+concept StringFunction = requires(const T& t) {
+  { t() } -> std::convertible_to<string>;
+};
 class FileList : public vector<string>
 {
 public:

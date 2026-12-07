@@ -44,10 +44,6 @@ inline bool should_not_log(const logging::level log_level) noexcept
 }
 int open_log_file(const char* filename) noexcept;
 int close_log_file() noexcept;
-template <typename T>
-concept StringFunction = requires(const T& t) {
-  { t() } -> std::convertible_to<string>;
-};
 // use [[nodiscard]] so we notice if output is used directly somewhere
 // since we're not checking log level at this point the message can be resolved to a string
 void output_no_check(logging::level log_level, const string msg) DEBUG_NOEXCEPT_OFF;
