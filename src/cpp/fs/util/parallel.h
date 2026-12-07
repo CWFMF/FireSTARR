@@ -2,6 +2,8 @@
 #ifndef FS_PARALLEL_H
 #define FS_PARALLEL_H
 #include "../stdafx.h"
+#define USE_FUTURES
+// #undef USE_FUTURES
 namespace fs
 {
 namespace parallel
@@ -113,8 +115,36 @@ _Tp do_transform_reduce(
   _UnaryOperation __unary_op
 )
 {
+#ifdef USE_FUTURES
   // HACK: std::execution::par isn't spawning threads
   // do all calls that should be parallel through this and then figure out the solution in one place
+  // assume _Tp must be the return type for _UnaryOperation if used as init value
+  using namespace parallel;
+  Semaphore num_concurrent{static_cast<int>(std::thread::hardware_concurrency())};
+  std::list<std::future<_Tp>> results{};
+  // using binary_op = decltype(__binary_op);
+  // using unary_op = decltype(__unary_op);
+  for (const auto& v0 : container)
+  {
+    results.push_back(std::move(std::async(
+      std::launch::async,
+      [&](const auto& v) -> _Tp {
+        CriticalSection _(num_concurrent);
+        return __unary_op(v);
+      },
+      v0
+    )));
+  }
+  _Tp result = __init;
+  while (0 < results.size())
+  {
+    auto f = std::move(results.front());
+    results.pop_front();
+    _Tp r = f.get();
+    result = __binary_op(result, r);
+  }
+  return result;
+#else
   // to help compiler determine type
   using _ForwardIterator = decltype(container.begin());
   return std::transform_reduce(
@@ -128,6 +158,7 @@ _Tp do_transform_reduce(
     __binary_op,
     __unary_op
   );
+#endif
 }
 template <typename M, class F>
 const M merge_maps_generic(const M& lhs, const M& rhs, F f)
