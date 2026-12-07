@@ -35,7 +35,7 @@ int do_compare_values(const auto& lhs, const auto& rhs, const F& get_name)
   const int r = logging::compare_equal(lhs, rhs, get_name);
   if (0 == r)
   {
-    logging::debug("{:s} matches", get_name());
+    logging::debug([&]() -> string { return std::format("{:s} matches", get_name()); });
   }
   return r;
 }

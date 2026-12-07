@@ -432,9 +432,13 @@ int compare_fuel_basic(
         const FwiWeather wx{
           Weather::Zero(), Ffmc::Zero(), Dmc::Zero(), Dc{dc}, Isi::Zero(), Bui{bui}, Fwi::Zero()
         };
-        const string msg = logging::should_log(logging::level::verbose)
-                           ? std::format("calculateRos(nd={}, bui={}, dc={})", nd, bui, dc)
-                           : "calculateRos()";
+        const string msg =
+#ifndef NDEBUG
+          logging::should_log(logging::level::verbose)
+            ? std::format("calculateRos(nd={}, bui={}, dc={})", nd, bui, dc)
+            :
+#endif
+            "calculateRos()";
         return compare_range(
           msg.c_str(),
           "isi",
