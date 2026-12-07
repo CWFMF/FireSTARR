@@ -392,10 +392,11 @@ Scenario* Scenario::run(map<DurationSize, shared_ptr<ProbabilityMap>>* probabili
   logging::check_fatal(ran(), "{:s} Scenario has already run", log_prefix_);
 #endif
   logging::verbose("{:s} Starting", log_prefix_);
-  CriticalSection _(Model::task_limiter);
+  using namespace parallel;
+  CriticalSection _(task_limiter);
   // HACK: only do once
   static const auto showed_once = [&]() {
-    logging::debug("Concurrent Scenario limit is {:d}", Model::task_limiter.limit());
+    logging::debug("Concurrent Scenario limit is {:d}", task_limiter.limit());
     return true;
   }();
   std::ignore = showed_once;

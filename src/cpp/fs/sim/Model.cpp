@@ -6,6 +6,7 @@
 #include "../log/Log.h"
 #include "../probability/rng.h"
 #include "../types/Location.h"
+#include "../util/parallel.h"
 #include "../util/TimeUtil.h"
 #include "../wx/FireWeather.h"
 #include "../wx/Input.h"
@@ -15,9 +16,6 @@
 namespace fs
 {
 using namespace fuel;
-// // HACK: assume using half the CPUs probably means that faster cores are being used?
-// constexpr MathSize PCT_CPU = 0.5;
-Semaphore Model::task_limiter{static_cast<int>(std::thread::hardware_concurrency())};
 Model::Model(
   const tm& start_time,
   const string_view output_directory,
@@ -1031,7 +1029,7 @@ map<DurationSize, shared_ptr<ProbabilityMap>> Model::runIterations(
         "Increasing to use at least one thread for each of {:d} scenarios",
         +scenarios_per_iteration_
       );
-      Model::task_limiter.set_limit(static_cast<int>(MAX_THREADS));
+      parallel::task_limiter.set_limit(static_cast<int>(MAX_THREADS));
     }
     // no point in running multiple iterations if deterministic
     const auto concurrent_iterations = 1;
