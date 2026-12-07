@@ -4,6 +4,7 @@
 #include "../sim/Model.h"
 #include "../types/Location.h"
 #include "../unstable.h"
+#include "../util/parallel.h"
 #include "../util/Util.h"
 #include "../wx/WeatherIndices.h"
 #include "Perimeter.h"
@@ -40,15 +41,7 @@ IntensityMap::IntensityMap(const IntensityMap& rhs)
 }
 void IntensityMap::applyPerimeter(const Perimeter& perimeter) noexcept
 {
-  std::for_each(
-#if !defined(__APPLE__) || !defined(__clang__)
-    // apple clang doesn't support this?
-    std::execution::par_unseq,
-#endif
-    perimeter.burned.cbegin(),
-    perimeter.burned.cend(),
-    [this](const auto& location) { ignite(location); }
-  );
+  do_for_each(perimeter.burned, [this](const auto& location) { ignite(location); });
 }
 bool IntensityMap::canBurn(const XYIdx& location) const { return !hasBurned(location); }
 bool IntensityMap::hasBurned(const XYIdx& location) const

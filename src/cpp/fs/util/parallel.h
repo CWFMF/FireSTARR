@@ -1,9 +1,35 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
-#ifndef FS_MERGE_ITERATOR_H
-#define FS_MERGE_ITERATOR_H
+#ifndef FS_PARALLEL_H
+#define FS_PARALLEL_H
 #include "../stdafx.h"
 namespace fs
 {
+template <typename T, typename F>
+void do_for_each(T& for_list, F fct)
+{
+  std::for_each(
+#if !defined(__APPLE__) || !defined(__clang__)
+    // apple clang doesn't support this?
+    std::execution::seq,
+#endif
+    for_list.begin(),
+    for_list.end(),
+    fct
+  );
+}
+template <typename T, typename F>
+void do_par_each(T& for_list, F fct)
+{
+  std::for_each(
+#if !defined(__APPLE__) || !defined(__clang__)
+    // apple clang doesn't support this?
+    std::execution::par_unseq,
+#endif
+    for_list.begin(),
+    for_list.end(),
+    fct
+  );
+}
 // mangled version of std::transform_reduce() that calls .begin() and .end()
 template <typename _ForwardIteratorSource, class _Tp, class _BinaryOperation, class _UnaryOperation>
 _Tp do_transform_reduce(
@@ -13,6 +39,8 @@ _Tp do_transform_reduce(
   _UnaryOperation __unary_op
 )
 {
+  // HACK: std::execution::par isn't spawning threads
+  // do all calls that should be parallel through this and then figure out the solution in one place
   // to help compiler determine type
   using _ForwardIterator = decltype(container.begin());
   return std::transform_reduce(

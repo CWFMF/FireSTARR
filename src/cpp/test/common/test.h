@@ -4,6 +4,7 @@
 #include "../../fs/log/Log.h"
 #include "../../fs/sim/ArgumentParser.h"
 #include "../../fs/unstable.h"
+#include "../../fs/util/parallel.h"
 namespace fs::testing
 {
 inline int first_non_zero(const int a, const int b)
@@ -23,21 +24,11 @@ int compare_range(
 {
   logging::debug("Checking {:s}", name_fct);
   // return first non-zero value
-  return std::transform_reduce(
-#if !defined(__APPLE__) || !defined(__clang__)
-    // apple clang doesn't support this?
-    std::execution::par_unseq,
-#endif
-    it.begin(),
-    it.end(),
-    0,
-    first_non_zero,
-    [&](const auto& v) -> int {
-      return logging::compare_tolerance(epsilon, fct_a(v), fct_b(v), [&]() -> string {
-        return std::format("{} ({} = {})", name_fct, name_param, v);
-      });
-    }
-  );
+  return do_transform_reduce(it, 0, first_non_zero, [&](const auto& v) -> int {
+    return logging::compare_tolerance(epsilon, fct_a(v), fct_b(v), [&]() -> string {
+      return std::format("{} ({} = {})", name_fct, name_param, v);
+    });
+  });
 }
 template <logging::level LogLevel = logging::level::info, class TypeA, class TypeB>
 int compare_duff(const string name, const TypeA& a, const TypeB& b)
