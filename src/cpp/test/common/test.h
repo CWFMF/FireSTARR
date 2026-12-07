@@ -34,12 +34,9 @@ int compare_range(
     0,
     first_non_zero,
     [&](const auto& v) -> int {
-      return logging::compare_tolerance(
-        [&]() -> string { return std::format("{} ({} = {})", name_fct, name_param, v); },
-        epsilon,
-        fct_a(v),
-        fct_b(v)
-      );
+      return logging::compare_tolerance(epsilon, fct_a(v), fct_b(v), [&]() -> string {
+        return std::format("{} ({} = {})", name_fct, name_param, v);
+      });
     }
   );
 }
@@ -61,10 +58,10 @@ int compare_duff(const string name, const TypeA& a, const TypeB& b)
   {
     const MathSize mc = RANGE * i / RESOLUTION;
     logging::check_tolerance(
-      [&]() { return std::format("probability of survival (mc = {})", mc); },
       EPSILON,
       a.probabilityOfSurvival(mc),
-      b.probabilityOfSurvival(mc)
+      b.probabilityOfSurvival(mc),
+      [&]() { return std::format("probability of survival (mc = {})", mc); }
     );
   }
   return 0;
