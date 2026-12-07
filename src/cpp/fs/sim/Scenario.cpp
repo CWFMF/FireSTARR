@@ -12,6 +12,7 @@
 #include "../spread/FireSpread.h"
 #include "../spread/PointSpread.h"
 #include "../types/Location.h"
+#include "../util/parallel.h"
 #include "Observer.h"
 #include "Settings.h"
 namespace fs
@@ -24,32 +25,6 @@ static atomic<size_t> COMPLETED = 0;
 static atomic<size_t> TOTAL_STEPS = 0;
 static std::mutex MUTEX_SIM_COUNTS;
 static map<size_t, size_t> SIM_COUNTS{};
-template <typename T, typename F>
-void do_each(T& for_list, F fct)
-{
-  std::for_each(
-#if !defined(__APPLE__) || !defined(__clang__)
-    // apple clang doesn't support this?
-    std::execution::seq,
-#endif
-    for_list.begin(),
-    for_list.end(),
-    fct
-  );
-}
-template <typename T, typename F>
-void do_par(T& for_list, F fct)
-{
-  std::for_each(
-#if !defined(__APPLE__) || !defined(__clang__)
-    // apple clang doesn't support this?
-    std::execution::par_unseq,
-#endif
-    for_list.begin(),
-    for_list.end(),
-    fct
-  );
-}
 void IObserver_deleter::operator()(IObserver* ptr) const
 {
   // cout << "Deleting\n";
@@ -588,7 +563,7 @@ void Scenario::scheduleFireSpread(const Event& event)
     return;
   }
   // if we move everything out of points_ we can parallelize this check?
-  do_each(points_.cells_, [&](CellPointsMap::map_value& kv) {
+  do_for_each(points_.cells_, [&](CellPointsMap::map_value& kv) {
     auto& [loc, pts] = kv;
     const auto for_cell = cell(loc);
     // ******************* CHECK THIS BECAUSE IF SOMETHING IS IN HERE SHOULD IT ALWAYS HAVE

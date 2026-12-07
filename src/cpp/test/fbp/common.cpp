@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 #include "common.h"
+#include "../../fs/util/parallel.h"
 namespace fs::testing
 {
 std::tuple<const FuelType*, const FuelType*> by_name(const string name)
@@ -95,111 +96,18 @@ int compare_spread(
     }
     return results;
   }();
-  return std::transform_reduce(
-#if !defined(__APPLE__) || !defined(__clang__)
-    // apple clang doesn't support this?
-    std::execution::par_unseq,
-#endif
-    it.begin(),
-    it.end(),
-    0,
-    first_non_zero,
-    [&](const auto& v) -> int {
-      static const DurationSize TIME{INVALID_TIME};
-      // HACK: 0.0 is causing offsets to be generated in grass
-      static const MathSize MIN_ROS{1E-6};
-      auto& [nd, ffmc, dmc, dc, slope, aspect] = v;
-      const FwiWeather weather{Weather::Invalid(), Ffmc{ffmc}, Dmc{dmc}, Dc{dc}};
-      ++count_comparisons;
-      logging::extensive("aspect {:d}", aspect);
-      const auto make_info = [&]() -> string {
-        return std::format(
-          "compare_spread() size failed for name: {:s}; ffmc:{:0.100g}; dmc:{:0.100g}; dc:{:0.100g}; nd:{:d}; slope:{:d}; aspect: {:d}",
-          name,
-          ffmc,
-          dmc,
-          dc,
-          nd,
-          slope,
-          aspect
-        );
-      };
-      // HACK: this constructor ignores fuel part of this
-      const auto key = Cell::key(Cell::hashCell(slope, aspect, static_cast<FuelCodeSize>(0)));
-      const SpreadInfo spread_a{a, TIME, MIN_ROS, CELL_SIZE, key, nd, weather, weather};
-      const SpreadInfo spread_b{b, TIME, MIN_ROS, CELL_SIZE, key, nd, weather, weather};
-      int r{0};
-      auto do_cmp = [&](const auto& lhs, const auto& rhs, const auto& for_value) {
-        return cmp(r, lhs, rhs, [&]() -> string {
-          return std::format("{} {}", make_info(), for_value);
-        });
-      };
-      auto do_cmp_tolerance = [&](const auto& lhs, const auto& rhs, const auto& for_value) {
-        return cmp_tolerance(r, lhs, rhs, [&]() -> string {
-          return std::format("{} {}", make_info(), for_value);
-        });
-      };
-      do_cmp(spread_a.foliarMoisture(), spread_b.foliarMoisture(), "foliarMoisture");
-      do_cmp(
-        a->calculateIsf(spread_a, as_value(weather.isi())),
-        b->calculateIsf(spread_b, as_value(weather.isi())),
-        "calculateIsf"
-      );
-      do_cmp(
-        a->crownRateOfSpread(as_value(weather.isi()), spread_a.foliarMoisture()),
-        b->crownRateOfSpread(as_value(weather.isi()), spread_b.foliarMoisture()),
-        "crownRateOfSpread"
-      );
-      {
-        // HACK: pull section out of SpreadInfo for test
-        const auto ffmc_effect = weather.ffmcEffect();
-        const auto& wsv = weather.wind().speed;
-        const auto back_isi = ffmc_effect * calculate_standard_back_isi_wsv(as_value(wsv));
-        const auto bui_eff_a = a->buiEffect(as_value(weather.bui()));
-        const auto bui_eff_b = b->buiEffect(as_value(weather.bui()));
-        do_cmp(bui_eff_a, bui_eff_b, "bui_eff");
-        auto back_ros_a = a->calculateRos(nd, weather, back_isi);
-        auto back_ros_b = b->calculateRos(nd, weather, back_isi);
-        do_cmp_tolerance(back_ros_a, back_ros_b, "back_ros");
-        auto back_ros_bui_eff_a = a->calculateRos(nd, weather, back_isi) * bui_eff_a;
-        auto back_ros_bui_eff_b = b->calculateRos(nd, weather, back_isi) * bui_eff_b;
-        do_cmp_tolerance(back_ros_bui_eff_a, back_ros_bui_eff_b, "back_ros_bui_eff");
-        // whether or not this is crown, this should give the same value
-        // if (is_crown_)
-        {
-          auto sfc_a = a->surfaceFuelConsumption(weather);
-          auto sfc_b = b->surfaceFuelConsumption(weather);
-          do_cmp(sfc_a, sfc_b, "sfc");
-          const auto csi_a = a->criticalSurfaceIntensity(spread_a);
-          const auto csi_b = a->criticalSurfaceIntensity(spread_b);
-          do_cmp(csi_a, csi_b, "csi");
-          auto rso_a = FuelType::criticalRos(sfc_a, csi_a);
-          auto rso_b = FuelType::criticalRos(sfc_b, csi_b);
-          do_cmp(rso_a, rso_b, "rso");
-          auto cfb_a = a->crownFractionBurned(back_ros_a, rso_a);
-          auto cfb_b = b->crownFractionBurned(back_ros_b, rso_b);
-          do_cmp(cfb_a, cfb_b, "cfb");
-          auto fm_a = spread_a.foliarMoisture();
-          auto fm_b = spread_b.foliarMoisture();
-          do_cmp(fm_a, fm_b, "fm");
-          const auto rsc_a = a->crownRateOfSpread(as_value(weather.isi()), fm_a);
-          const auto rsc_b = b->crownRateOfSpread(as_value(weather.isi()), fm_b);
-          do_cmp(rsc_a, rsc_b, "rsc");
-          back_ros_a = a->finalRos(fm_a, back_isi, cfb_a, back_ros_bui_eff_a);
-          back_ros_b = b->finalRos(fm_b, back_isi, cfb_b, back_ros_bui_eff_b);
-          do_cmp_tolerance(back_ros_a, back_ros_b, "back_ros final");
-        }
-      }
-      const auto offsets_a = spread_a.offsets();
-      const auto offsets_b = spread_b.offsets();
-      const auto head_ros = spread_a.headRos();
-      static constexpr MathSize ROS_MINIMAL{1.0};
-      logging::verbose(
-        "compare_spread() [{:d}] {:s}spreading for ffmc:{:0.100g}; dmc:{:0.100g}; dc:{:0.100g}; nd:{:d}; slope:{:d}; aspect: {:d}",
-        count_comparisons,
-        spread_a.isNotSpreading() ? "not "
-        : head_ros < ROS_MINIMAL  ? "minimal "
-                                  : "",
+  return do_transform_reduce(it, 0, first_non_zero, [&](const auto& v) -> int {
+    static const DurationSize TIME{INVALID_TIME};
+    // HACK: 0.0 is causing offsets to be generated in grass
+    static const MathSize MIN_ROS{1E-6};
+    auto& [nd, ffmc, dmc, dc, slope, aspect] = v;
+    const FwiWeather weather{Weather::Invalid(), Ffmc{ffmc}, Dmc{dmc}, Dc{dc}};
+    ++count_comparisons;
+    logging::extensive("aspect {:d}", aspect);
+    const auto make_info = [&]() -> string {
+      return std::format(
+        "compare_spread() size failed for name: {:s}; ffmc:{:0.100g}; dmc:{:0.100g}; dc:{:0.100g}; nd:{:d}; slope:{:d}; aspect: {:d}",
+        name,
         ffmc,
         dmc,
         dc,
@@ -207,12 +115,139 @@ int compare_spread(
         slope,
         aspect
       );
-      const auto show_offsets =
-        logging::should_log(logging::level::verbose) && head_ros >= ROS_MINIMAL;
-      if (offsets_a.size() != offsets_b.size())
+    };
+    // HACK: this constructor ignores fuel part of this
+    const auto key = Cell::key(Cell::hashCell(slope, aspect, static_cast<FuelCodeSize>(0)));
+    const SpreadInfo spread_a{a, TIME, MIN_ROS, CELL_SIZE, key, nd, weather, weather};
+    const SpreadInfo spread_b{b, TIME, MIN_ROS, CELL_SIZE, key, nd, weather, weather};
+    int r{0};
+    auto do_cmp = [&](const auto& lhs, const auto& rhs, const auto& for_value) {
+      return cmp(r, lhs, rhs, [&]() -> string {
+        return std::format("{} {}", make_info(), for_value);
+      });
+    };
+    auto do_cmp_tolerance = [&](const auto& lhs, const auto& rhs, const auto& for_value) {
+      return cmp_tolerance(r, lhs, rhs, [&]() -> string {
+        return std::format("{} {}", make_info(), for_value);
+      });
+    };
+    do_cmp(spread_a.foliarMoisture(), spread_b.foliarMoisture(), "foliarMoisture");
+    do_cmp(
+      a->calculateIsf(spread_a, as_value(weather.isi())),
+      b->calculateIsf(spread_b, as_value(weather.isi())),
+      "calculateIsf"
+    );
+    do_cmp(
+      a->crownRateOfSpread(as_value(weather.isi()), spread_a.foliarMoisture()),
+      b->crownRateOfSpread(as_value(weather.isi()), spread_b.foliarMoisture()),
+      "crownRateOfSpread"
+    );
+    {
+      // HACK: pull section out of SpreadInfo for test
+      const auto ffmc_effect = weather.ffmcEffect();
+      const auto& wsv = weather.wind().speed;
+      const auto back_isi = ffmc_effect * calculate_standard_back_isi_wsv(as_value(wsv));
+      const auto bui_eff_a = a->buiEffect(as_value(weather.bui()));
+      const auto bui_eff_b = b->buiEffect(as_value(weather.bui()));
+      do_cmp(bui_eff_a, bui_eff_b, "bui_eff");
+      auto back_ros_a = a->calculateRos(nd, weather, back_isi);
+      auto back_ros_b = b->calculateRos(nd, weather, back_isi);
+      do_cmp_tolerance(back_ros_a, back_ros_b, "back_ros");
+      auto back_ros_bui_eff_a = a->calculateRos(nd, weather, back_isi) * bui_eff_a;
+      auto back_ros_bui_eff_b = b->calculateRos(nd, weather, back_isi) * bui_eff_b;
+      do_cmp_tolerance(back_ros_bui_eff_a, back_ros_bui_eff_b, "back_ros_bui_eff");
+      // whether or not this is crown, this should give the same value
+      // if (is_crown_)
       {
+        auto sfc_a = a->surfaceFuelConsumption(weather);
+        auto sfc_b = b->surfaceFuelConsumption(weather);
+        do_cmp(sfc_a, sfc_b, "sfc");
+        const auto csi_a = a->criticalSurfaceIntensity(spread_a);
+        const auto csi_b = a->criticalSurfaceIntensity(spread_b);
+        do_cmp(csi_a, csi_b, "csi");
+        auto rso_a = FuelType::criticalRos(sfc_a, csi_a);
+        auto rso_b = FuelType::criticalRos(sfc_b, csi_b);
+        do_cmp(rso_a, rso_b, "rso");
+        auto cfb_a = a->crownFractionBurned(back_ros_a, rso_a);
+        auto cfb_b = b->crownFractionBurned(back_ros_b, rso_b);
+        do_cmp(cfb_a, cfb_b, "cfb");
+        auto fm_a = spread_a.foliarMoisture();
+        auto fm_b = spread_b.foliarMoisture();
+        do_cmp(fm_a, fm_b, "fm");
+        const auto rsc_a = a->crownRateOfSpread(as_value(weather.isi()), fm_a);
+        const auto rsc_b = b->crownRateOfSpread(as_value(weather.isi()), fm_b);
+        do_cmp(rsc_a, rsc_b, "rsc");
+        back_ros_a = a->finalRos(fm_a, back_isi, cfb_a, back_ros_bui_eff_a);
+        back_ros_b = b->finalRos(fm_b, back_isi, cfb_b, back_ros_bui_eff_b);
+        do_cmp_tolerance(back_ros_a, back_ros_b, "back_ros final");
+      }
+    }
+    const auto offsets_a = spread_a.offsets();
+    const auto offsets_b = spread_b.offsets();
+    const auto head_ros = spread_a.headRos();
+    static constexpr MathSize ROS_MINIMAL{1.0};
+    logging::verbose(
+      "compare_spread() [{:d}] {:s}spreading for ffmc:{:0.100g}; dmc:{:0.100g}; dc:{:0.100g}; nd:{:d}; slope:{:d}; aspect: {:d}",
+      count_comparisons,
+      spread_a.isNotSpreading() ? "not "
+      : head_ros < ROS_MINIMAL  ? "minimal "
+                                : "",
+      ffmc,
+      dmc,
+      dc,
+      nd,
+      slope,
+      aspect
+    );
+    const auto show_offsets =
+      logging::should_log(logging::level::verbose) && head_ros >= ROS_MINIMAL;
+    if (offsets_a.size() != offsets_b.size())
+    {
+      logging::error(
+        "compare_spread() size failed for name: {:s}; ffmc:{:0.100g}; dmc:{:0.100g}; dc:{:0.100g}; nd:{:d}; slope:{:d}; aspect: {:d}",
+        name.c_str(),
+        ffmc,
+        dmc,
+        dc,
+        nd,
+        slope,
+        aspect
+      );
+      do_cmp(offsets_a.size(), offsets_b.size(), "compare_spread() size");
+      // return here since no point in comparing if not same number of offsets
+      return r;
+    }
+    if (show_offsets)
+    {
+      cout << "Offsets are: [";
+    }
+    for (size_t i = 0; i < offsets_a.size(); ++i)
+    {
+      const auto pt_a{offsets_a.at(i)};
+      const auto pt_b{offsets_b.at(i)};
+      if (show_offsets)
+      {
+        show_offset(pt_a);
+      }
+      // HACK: keep previous value so we can use do_cmp()
+      const auto r_prev = r;
+      r = 0;
+      do_cmp(pt_a.intensity(), pt_b.intensity(), "intensity");
+      do_cmp(pt_a.ros(), pt_b.ros(), "ros");
+      do_cmp(pt_a.raz(), pt_b.raz(), "raz");
+      do_cmp(pt_a.offset().x, pt_b.offset().x, "offset.x");
+      do_cmp(pt_a.offset().y, pt_b.offset().y, "offset.y");
+      if (auto cmp_overall = pt_a <=> pt_b; 0 != cmp_overall)
+      {
+        if (!show_offsets)
+        {
+          show_offset(pt_a);
+        }
+        cout << " != ";
+        show_offset(pt_b);
+        cout << "\n";
         logging::error(
-          "compare_spread() size failed for name: {:s}; ffmc:{:0.100g}; dmc:{:0.100g}; dc:{:0.100g}; nd:{:d}; slope:{:d}; aspect: {:d}",
+          "compare_spread() pt failed for name: {:s}; ffmc:{:0.100g}; dmc:{:0.100g}; dc:{:0.100g}; nd:{:d}; slope:{:d}; aspect: {:d}",
           name.c_str(),
           ffmc,
           dmc,
@@ -221,95 +256,51 @@ int compare_spread(
           slope,
           aspect
         );
-        do_cmp(offsets_a.size(), offsets_b.size(), "compare_spread() size");
-        // return here since no point in comparing if not same number of offsets
-        return r;
-      }
-      if (show_offsets)
-      {
-        cout << "Offsets are: [";
-      }
-      for (size_t i = 0; i < offsets_a.size(); ++i)
-      {
-        const auto pt_a{offsets_a.at(i)};
-        const auto pt_b{offsets_b.at(i)};
-        if (show_offsets)
+        do_cmp(
+          spread_a.crownFractionBurned(), spread_b.crownFractionBurned(), "crownFractionBurned"
+        );
+        do_cmp(spread_a.maxIntensity(), spread_b.maxIntensity(), "maxIntensity");
+        do_cmp(spread_a.isNotSpreading(), spread_b.isNotSpreading(), "isNotSpreading");
+        do_cmp(spread_a.nd(), spread_b.nd(), "nd");
+        do_cmp(spread_a.time(), spread_b.time(), "time");
+        do_cmp(spread_a.lengthToBreadth(), spread_b.lengthToBreadth(), "lengthToBreadth");
+        do_cmp(spread_a.percentSlope(), spread_b.percentSlope(), "percentSlope");
+        do_cmp(spread_a.slopeAzimuth(), spread_b.slopeAzimuth(), "slopeAzimuth");
+        do_cmp(spread_a.headRos(), spread_b.headRos(), "headRos");
+        do_cmp(spread_a.headDirection(), spread_b.headDirection(), "headDirection");
+        do_cmp(spread_a.slopeFactor(), spread_b.slopeFactor(), "slopeFactor");
+        do_cmp(spread_a.foliarMoisture(), spread_b.foliarMoisture(), "foliarMoisture");
+        do_cmp(spread_a.isInvalid(), spread_b.isInvalid(), "isInvalid");
+        do_cmp(
+          spread_a.crownFractionBurned(), spread_b.crownFractionBurned(), "crownFractionBurned"
+        );
+        do_cmp(
+          spread_a.crownFuelConsumption(), spread_b.crownFuelConsumption(), "crownFuelConsumption"
+        );
+        do_cmp(spread_a.fireDescription(), spread_b.fireDescription(), "fireDescription");
+        do_cmp(
+          spread_a.surfaceFuelConsumption(),
+          spread_b.surfaceFuelConsumption(),
+          "surfaceFuelConsumption"
+        );
+        do_cmp(
+          spread_a.totalFuelConsumption(), spread_b.totalFuelConsumption(), "totalFuelConsumption"
+        );
+        if (0 != r)
         {
-          show_offset(pt_a);
+          logging::error("compare_spread() pt == {}", r);
+          return r;
         }
-        // HACK: keep previous value so we can use do_cmp()
-        const auto r_prev = r;
-        r = 0;
-        do_cmp(pt_a.intensity(), pt_b.intensity(), "intensity");
-        do_cmp(pt_a.ros(), pt_b.ros(), "ros");
-        do_cmp(pt_a.raz(), pt_b.raz(), "raz");
-        do_cmp(pt_a.offset().x, pt_b.offset().x, "offset.x");
-        do_cmp(pt_a.offset().y, pt_b.offset().y, "offset.y");
-        if (auto cmp_overall = pt_a <=> pt_b; 0 != cmp_overall)
-        {
-          if (!show_offsets)
-          {
-            show_offset(pt_a);
-          }
-          cout << " != ";
-          show_offset(pt_b);
-          cout << "\n";
-          logging::error(
-            "compare_spread() pt failed for name: {:s}; ffmc:{:0.100g}; dmc:{:0.100g}; dc:{:0.100g}; nd:{:d}; slope:{:d}; aspect: {:d}",
-            name.c_str(),
-            ffmc,
-            dmc,
-            dc,
-            nd,
-            slope,
-            aspect
-          );
-          do_cmp(
-            spread_a.crownFractionBurned(), spread_b.crownFractionBurned(), "crownFractionBurned"
-          );
-          do_cmp(spread_a.maxIntensity(), spread_b.maxIntensity(), "maxIntensity");
-          do_cmp(spread_a.isNotSpreading(), spread_b.isNotSpreading(), "isNotSpreading");
-          do_cmp(spread_a.nd(), spread_b.nd(), "nd");
-          do_cmp(spread_a.time(), spread_b.time(), "time");
-          do_cmp(spread_a.lengthToBreadth(), spread_b.lengthToBreadth(), "lengthToBreadth");
-          do_cmp(spread_a.percentSlope(), spread_b.percentSlope(), "percentSlope");
-          do_cmp(spread_a.slopeAzimuth(), spread_b.slopeAzimuth(), "slopeAzimuth");
-          do_cmp(spread_a.headRos(), spread_b.headRos(), "headRos");
-          do_cmp(spread_a.headDirection(), spread_b.headDirection(), "headDirection");
-          do_cmp(spread_a.slopeFactor(), spread_b.slopeFactor(), "slopeFactor");
-          do_cmp(spread_a.foliarMoisture(), spread_b.foliarMoisture(), "foliarMoisture");
-          do_cmp(spread_a.isInvalid(), spread_b.isInvalid(), "isInvalid");
-          do_cmp(
-            spread_a.crownFractionBurned(), spread_b.crownFractionBurned(), "crownFractionBurned"
-          );
-          do_cmp(
-            spread_a.crownFuelConsumption(), spread_b.crownFuelConsumption(), "crownFuelConsumption"
-          );
-          do_cmp(spread_a.fireDescription(), spread_b.fireDescription(), "fireDescription");
-          do_cmp(
-            spread_a.surfaceFuelConsumption(),
-            spread_b.surfaceFuelConsumption(),
-            "surfaceFuelConsumption"
-          );
-          do_cmp(
-            spread_a.totalFuelConsumption(), spread_b.totalFuelConsumption(), "totalFuelConsumption"
-          );
-          if (0 != r)
-          {
-            logging::error("compare_spread() pt == {}", r);
-            return r;
-          }
-          r = r_prev;
-        }
+        r = r_prev;
       }
-      if (show_offsets)
-      {
-        cout << "]\n";
-      }
-      logging::verbose("compare_spread() == 0 with {:d} comparisons", count_comparisons);
-      return r;
     }
-  );
+    if (show_offsets)
+    {
+      cout << "]\n";
+    }
+    logging::verbose("compare_spread() == 0 with {:d} comparisons", count_comparisons);
+    return r;
+  });
 }
 int compare_fuel_basic(
   const string name,
@@ -413,43 +404,30 @@ int compare_fuel_basic(
     }
     return results;
   }();
-  cmp_int(
-    r,
-    std::transform_reduce(
-#if !defined(__APPLE__) || !defined(__clang__)
-      // apple clang doesn't support this?
-      std::execution::par_unseq,
-#endif
-      it_nds.begin(),
-      it_nds.end(),
-      0,
-      first_non_zero,
-      [&](const auto& v) {
-        auto& [nd_binding, bui, dc] = v;
-        // HACK: avoid 'reference to local binding 'nd' declared in enclosing lambda expression'
-        auto nd = nd_binding;
-        // logging::verbose("dc {:0.100g}", dc);
-        const FwiWeather wx{
-          Weather::Zero(), Ffmc::Zero(), Dmc::Zero(), Dc{dc}, Isi::Zero(), Bui{bui}, Fwi::Zero()
-        };
-        const string msg =
+  cmp_int(r, do_transform_reduce(it_nds, 0, first_non_zero, [&](const auto& v) {
+            auto& [nd_binding, bui, dc] = v;
+            // HACK: avoid 'reference to local binding 'nd' declared in enclosing lambda expression'
+            auto nd = nd_binding;
+            // logging::verbose("dc {:0.100g}", dc);
+            const FwiWeather wx{
+              Weather::Zero(), Ffmc::Zero(), Dmc::Zero(), Dc{dc}, Isi::Zero(), Bui{bui}, Fwi::Zero()
+            };
+            const string msg =
 #ifndef NDEBUG
-          logging::should_log(logging::level::verbose)
-            ? std::format("calculateRos(nd={}, bui={}, dc={})", nd, bui, dc)
-            :
+              logging::should_log(logging::level::verbose)
+                ? std::format("calculateRos(nd={}, bui={}, dc={})", nd, bui, dc)
+                :
 #endif
-            "calculateRos()";
-        return compare_range(
-          msg.c_str(),
-          "isi",
-          [=, &a](const auto& v) { return a.calculateRos(nd, wx, v); },
-          [=, &b](const auto& v) { return b.calculateRos(nd, wx, v); },
-          EPSILON,
-          RANGE_ISI
-        );
-      }
-    )
-  );
+                "calculateRos()";
+            return compare_range(
+              msg.c_str(),
+              "isi",
+              [=, &a](const auto& v) { return a.calculateRos(nd, wx, v); },
+              [=, &b](const auto& v) { return b.calculateRos(nd, wx, v); },
+              EPSILON,
+              RANGE_ISI
+            );
+          }));
   // MathSize surfaceFuelConsumption(const FwiWeather& weather) const
   cmp_range(
     r,
