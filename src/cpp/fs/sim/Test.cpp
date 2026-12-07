@@ -6,6 +6,7 @@
 #include "../log/Log.h"
 #include "../spread/FireSpread.h"
 #include "../types/Location.h"
+#include "../util/parallel.h"
 #include "../util/Util.h"
 #include "../wx/FireWeather.h"
 #include "Model.h"
@@ -162,6 +163,7 @@ string run_test(
     return output_directory;
   }
   // delay instantiation so things only get made when executed
+  using namespace parallel;
   static Semaphore num_concurrent{10 * static_cast<int>(std::thread::hardware_concurrency())};
   CriticalSection _(num_concurrent);
   // logging::debug("Concurrent test limit is {:d}", num_concurrent.limit());
