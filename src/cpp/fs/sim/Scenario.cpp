@@ -8,11 +8,11 @@
 #include "../grid/Perimeter.h"
 #include "../grid/ProbabilityMap.h"
 #include "../log/Log.h"
+#include "../parallel/parallel.h"
 #include "../spread/CellPoints.h"
 #include "../spread/FireSpread.h"
 #include "../spread/PointSpread.h"
 #include "../types/Location.h"
-#include "../util/parallel.h"
 #include "Observer.h"
 #include "Settings.h"
 namespace fs

@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 #include "../stdafx.h"
 #include "PointSpread.h"
+#include "../parallel/parallel.h"
 #include "../sim/Scenario.h"
-#include "../util/parallel.h"
 #include "FireSpread.h"
 namespace fs
 {

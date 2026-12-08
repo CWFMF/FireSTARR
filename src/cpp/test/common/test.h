@@ -2,9 +2,9 @@
 #ifndef FS_TEST_H
 #define FS_TEST_H
 #include "../../fs/log/Log.h"
+#include "../../fs/parallel/parallel.h"
 #include "../../fs/sim/ArgumentParser.h"
 #include "../../fs/unstable.h"
-#include "../../fs/util/parallel.h"
 namespace fs::testing
 {
 inline int first_non_zero(const int a, const int b)
