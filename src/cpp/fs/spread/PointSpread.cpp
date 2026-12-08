@@ -2,6 +2,7 @@
 #include "../stdafx.h"
 #include "PointSpread.h"
 #include "../sim/Scenario.h"
+#include "../util/parallel.h"
 #include "FireSpread.h"
 namespace fs
 {
@@ -69,16 +70,11 @@ DurationSize do_spread(
     const auto& offsets = spread_info.offsets(key);
     OffsetSet offsets_after_duration{};
     offsets_after_duration.resize(offsets.size());
-    std::transform(
-      offsets.cbegin(),
-      offsets.cend(),
-      offsets_after_duration.begin(),
-      [&](const ROSOffset& r) {
-        return ROSOffset{
-          r.intensity(), r.ros(), r.raz(), Offset{r.offset().x * duration, r.offset().y * duration}
-        };
-      }
-    );
+    do_transform(offsets, offsets_after_duration.begin(), [&](const ROSOffset& r) {
+      return ROSOffset{
+        r.intensity(), r.ros(), r.raz(), Offset{r.offset().x * duration, r.offset().y * duration}
+      };
+    });
     CellPointsMap cell_pts_cur{};
     for (auto& [location, cell_pts] : cell_pts_in)
     {

@@ -564,7 +564,7 @@ void Scenario::scheduleFireSpread(const Event& event)
     return;
   }
   // if we move everything out of points_ we can parallelize this check?
-  do_for_each(points_.cells_, [&](CellPointsMap::map_value& kv) {
+  do_for_each(points_.cells_, [&](const CellPointsMap::map_value& kv) {
     auto& [loc, pts] = kv;
     const auto for_cell = cell(loc);
     // ******************* CHECK THIS BECAUSE IF SOMETHING IS IN HERE SHOULD IT ALWAYS HAVE

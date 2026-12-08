@@ -2,10 +2,12 @@
 #ifndef FS_PARALLEL_H
 #define FS_PARALLEL_H
 #include "../stdafx.h"
-#include <future>
 #include <mutex>
 #define USE_FUTURES
-// #undef USE_FUTURES
+#undef USE_FUTURES
+#ifdef USE_FUTURES
+#include <future>
+#endif
 namespace fs
 {
 namespace parallel
@@ -98,6 +100,73 @@ void do_for_each(T& for_list, F fct)
 template <typename T, typename F>
 void do_par_each(T& for_list, F fct)
 {
+#ifdef USE_FUTURES
+  // HACK: std::execution::par isn't spawning threads
+  // do all calls that should be parallel through this and then figure out the solution in one place
+  // assume _Tp must be the return type for _UnaryOperation if used as init value
+  using namespace parallel;
+  // using _ForwardIterator = decltype(container.begin());
+  std::list<std::packaged_task<void()>> tasks{};
+  std::list<std::future<void>> results{};
+  std::list<std::thread> threads{};
+  // using binary_op = decltype(__binary_op);
+  // using unary_op = decltype(__unary_op);
+  for (const auto& v : for_list)
+  {
+    tasks.emplace_back([&]() { return fct(v); });
+    results.push_back(tasks.back().get_future());
+  }
+  mutex m{};
+  const size_t num_threads = std::thread::hardware_concurrency();
+  // const size_t num_threads = 2;
+  for (size_t i = 0; i < num_threads; ++i)
+  {
+    // stop making threads if everything is done
+    if (tasks.empty())
+    {
+      break;
+    }
+    threads.emplace_back([&]() {
+#ifdef DEBUG_PARALLEL
+      // get once since reference will change value
+      const auto n = i;
+      size_t count{0};
+#endif
+      while (!tasks.empty())
+      {
+        std::packaged_task<void()> t;
+        {
+          std::unique_lock lk(m);
+          if (tasks.empty())
+          {
+            break;
+          }
+          t = std::move(tasks.front());
+          tasks.pop_front();
+        }
+        t();
+#ifdef DEBUG_PARALLEL
+        ++count;
+#endif
+      }
+#ifdef DEBUG_PARALLEL
+      cout << std::format("thread {:03d} did {:05d} jobs\n", n, count);
+#endif
+    });
+    // threads.back().detach();
+  }
+  for (auto& t : threads)
+  {
+    t.join();
+  }
+  while (0 < results.size())
+  {
+    auto f = std::move(results.front());
+    results.pop_front();
+    // no output, but make sure future is done
+    f.get();
+  }
+#else
   std::for_each(
 #if !defined(__APPLE__) || !defined(__clang__)
     // apple clang doesn't support this?
@@ -107,7 +176,9 @@ void do_par_each(T& for_list, F fct)
     for_list.end(),
     fct
   );
+#endif
 }
+///////////////////////////////////////////////////////////////
 // mangled version of std::transform_reduce() that calls .begin() and .end()
 template <typename _ForwardIteratorSource, class _Tp, class _BinaryOperation, class _UnaryOperation>
 _Tp do_transform_reduce(
@@ -198,6 +269,102 @@ _Tp do_transform_reduce(
     __init,
     __binary_op,
     __unary_op
+  );
+#endif
+}
+///////////////////////////////////////////////////////////////
+// mangled version of std::transform_reduce() that calls .begin() and .end()
+// template <typename _ForwardIteratorSource, typename _ForwardIteratorSink, class _UnaryOperation>
+// void do_transform(
+//   const _ForwardIteratorSource& container,
+//   _ForwardIteratorSink ret,
+//   _UnaryOperation __unary_op
+// )
+template <class _ForwardIteratorSource, class __OutputIterator, class _UnaryOperation>
+__OutputIterator do_transform(
+  _ForwardIteratorSource __from,
+  __OutputIterator __result,
+  _UnaryOperation __op
+)
+{
+#ifdef USE_FUTURES
+  // HACK: std::execution::par isn't spawning threads
+  // do all calls that should be parallel through this and then figure out the solution in one
+  // place assume _Tp must be the return type for _UnaryOperation if used as init value
+  using namespace parallel;
+  // using _ForwardIterator = decltype(container.begin());
+  std::list<std::packaged_task<_Tp()>> tasks{};
+  std::list<std::future<_Tp>> results{};
+  std::list<std::thread> threads{};
+  // using binary_op = decltype(__binary_op);
+  // using unary_op = decltype(__unary_op);
+  for (const auto& v : container)
+  {
+    tasks.emplace_back([&]() { return __unary_op(v); });
+    results.push_back(std::move(tasks.back().get_future()));
+  }
+  mutex m{};
+  const size_t num_threads = std::thread::hardware_concurrency();
+  // const size_t num_threads = 2;
+  for (size_t i = 0; i < num_threads; ++i)
+  {
+    // stop making threads if everything is done
+    if (tasks.empty())
+    {
+      break;
+    }
+    threads.emplace_back([&]() {
+#ifdef DEBUG_PARALLEL
+      // get once since reference will change value
+      const auto n = i;
+      size_t count{0};
+#endif
+      while (!tasks.empty())
+      {
+        std::packaged_task<_Tp()> t;
+        {
+          std::unique_lock lk(m);
+          if (tasks.empty())
+          {
+            break;
+          }
+          t = std::move(tasks.front());
+          tasks.pop_front();
+        }
+        t();
+#ifdef DEBUG_PARALLEL
+        ++count;
+#endif
+      }
+#ifdef DEBUG_PARALLEL
+      cout << std::format("thread {:03d} did {:05d} jobs\n", n, count);
+#endif
+    });
+    // threads.back().detach();
+  }
+  for (auto& t : threads)
+  {
+    t.join();
+  }
+  while (0 < results.size())
+  {
+    auto f = std::move(results.front());
+    results.pop_front();
+    ret = std::move(f.get());
+    ++ret;
+  }
+#else
+  // to help compiler determine type
+  using _ForwardIterator = decltype(__from.begin());
+  return std::transform(
+#if !defined(__APPLE__) || !defined(__clang__)
+    // apple clang doesn't support this?
+    std::execution::par_unseq,
+#endif
+    static_cast<_ForwardIterator>(__from.begin()),
+    static_cast<_ForwardIterator>(__from.end()),
+    static_cast<__OutputIterator>(__result),
+    static_cast<_UnaryOperation>(__op)
   );
 #endif
 }
