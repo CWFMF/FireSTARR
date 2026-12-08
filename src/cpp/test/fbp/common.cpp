@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 #include "common.h"
-#include "../../fs/util/parallel.h"
+#include "../../fs/parallel/parallel.h"
 namespace fs::testing
 {
 std::tuple<const FuelType*, const FuelType*> by_name(const string name)
