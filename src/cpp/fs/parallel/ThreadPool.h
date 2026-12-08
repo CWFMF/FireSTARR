@@ -186,7 +186,7 @@ public:
   // }
   static ThreadPool& instance() noexcept
   {
-    static ThreadPool p{};
+    static ThreadPool p{std::thread::hardware_concurrency()};
     return p;
   }
 
