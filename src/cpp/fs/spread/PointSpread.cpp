@@ -70,7 +70,7 @@ DurationSize do_spread(
     const auto& offsets = spread_info.offsets(key);
     OffsetSet offsets_after_duration{};
     offsets_after_duration.resize(offsets.size());
-    do_transform(offsets, offsets_after_duration.begin(), [&](const ROSOffset& r) {
+    do_transform<ROSOffset>(offsets, offsets_after_duration.begin(), [&](const ROSOffset& r) {
       return ROSOffset{
         r.intensity(), r.ros(), r.raz(), Offset{r.offset().x * duration, r.offset().y * duration}
       };
