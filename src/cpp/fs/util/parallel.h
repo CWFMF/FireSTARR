@@ -4,7 +4,7 @@
 #include "../stdafx.h"
 #include <mutex>
 #define USE_FUTURES
-#undef USE_FUTURES
+// #undef USE_FUTURES
 #ifdef USE_FUTURES
 #include <future>
 #endif
@@ -280,27 +280,30 @@ _Tp do_transform_reduce(
 //   _ForwardIteratorSink ret,
 //   _UnaryOperation __unary_op
 // )
-template <class _ForwardIteratorSource, class __OutputIterator, class _UnaryOperation>
+template <class _Tp, class _ForwardIteratorSource, class __OutputIterator, class _UnaryOperation>
 __OutputIterator do_transform(
   _ForwardIteratorSource __from,
   __OutputIterator __result,
   _UnaryOperation __op
 )
 {
+  // using _Tp = decltype(*__result);
+  // to help compiler determine type
+  using _ForwardIterator = decltype(__from.begin());
 #ifdef USE_FUTURES
   // HACK: std::execution::par isn't spawning threads
   // do all calls that should be parallel through this and then figure out the solution in one
   // place assume _Tp must be the return type for _UnaryOperation if used as init value
   using namespace parallel;
-  // using _ForwardIterator = decltype(container.begin());
+  using V = _ForwardIterator::value_type;
   std::list<std::packaged_task<_Tp()>> tasks{};
   std::list<std::future<_Tp>> results{};
   std::list<std::thread> threads{};
   // using binary_op = decltype(__binary_op);
   // using unary_op = decltype(__unary_op);
-  for (const auto& v : container)
+  for (const V& v : __from)
   {
-    tasks.emplace_back([&]() { return __unary_op(v); });
+    tasks.emplace_back(std::bind(__op, v));
     results.push_back(std::move(tasks.back().get_future()));
   }
   mutex m{};
@@ -350,12 +353,12 @@ __OutputIterator do_transform(
   {
     auto f = std::move(results.front());
     results.pop_front();
-    ret = std::move(f.get());
-    ++ret;
+    _Tp& cur = *__result;
+    cur = std::move(f.get());
+    ++__result;
   }
+  return __result;
 #else
-  // to help compiler determine type
-  using _ForwardIterator = decltype(__from.begin());
   return std::transform(
 #if !defined(__APPLE__) || !defined(__clang__)
     // apple clang doesn't support this?
