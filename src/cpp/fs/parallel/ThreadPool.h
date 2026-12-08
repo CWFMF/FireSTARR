@@ -142,42 +142,41 @@ public:
   {
     using _ForwardIterator = decltype(__from.begin());
     using V = _ForwardIterator::value_type;
-    std::list<_Tp> results{};
-    // pre-allocate
-    results.resize(static_cast<size_t>(std::distance(__from.begin(), __from.end())));
-    auto __result = results.begin();
+    // NOTE: order of results is not specified, so __binary_op() can't change results based on order
+    std::mutex m{};
+    _Tp result = __init;
     std::list<std::future<void>> futures{};
     {
       {
         for (const V& v : __from)
         {
           // still use copy because pool threads expect void()
-          std::packaged_task<void()> t{[&](auto& cur, auto& value) {
-            return [&]() { cur = std::move(__unary_op(value)); };
-          }(*__result, v)};
+          std::packaged_task<void()> t{[&](auto& value) {
+            return [&]() {
+              _Tp r = std::move(__unary_op(value));
+              {
+                std::scoped_lock lk{m};
+                result = __binary_op(result, r);
+              }
+            };
+          }(v)};
           futures.push_back(t.get_future());
           {   // task includes copying to output
             std::unique_lock lk{mutex_};
             tasks.emplace_back(std::move(t));
           }
-          // move to next output location
-          ++__result;
           cv.notify_one();
         }
       }
     }
-    _Tp r = __init;
     while (0 < futures.size())
     {
       auto f = std::move(futures.front());
       futures.pop_front();
       // already copied
       f.get();
-      auto cur = std::move(results.front());
-      results.pop_front();
-      r = __binary_op(r, cur);
     }
-    return r;
+    return result;
     // return __result;
   }
   // void stop() noexcept
