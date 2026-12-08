@@ -2,6 +2,8 @@
 #ifndef FS_PARALLEL_H
 #define FS_PARALLEL_H
 #include "../stdafx.h"
+#include <future>
+#include <mutex>
 #define USE_FUTURES
 // #undef USE_FUTURES
 namespace fs
@@ -120,20 +122,59 @@ _Tp do_transform_reduce(
   // do all calls that should be parallel through this and then figure out the solution in one place
   // assume _Tp must be the return type for _UnaryOperation if used as init value
   using namespace parallel;
-  Semaphore num_concurrent{static_cast<int>(std::thread::hardware_concurrency())};
+  // using _ForwardIterator = decltype(container.begin());
+  std::list<std::packaged_task<_Tp()>> tasks{};
   std::list<std::future<_Tp>> results{};
+  std::list<std::thread> threads{};
   // using binary_op = decltype(__binary_op);
   // using unary_op = decltype(__unary_op);
-  for (const auto& v0 : container)
+  for (const auto& v : container)
   {
-    results.push_back(std::move(std::async(
-      std::launch::async,
-      [&](const auto& v) -> _Tp {
-        CriticalSection _(num_concurrent);
-        return __unary_op(v);
-      },
-      v0
-    )));
+    tasks.emplace_back([&]() { return __unary_op(v); });
+    results.push_back(std::move(tasks.back().get_future()));
+  }
+  mutex m{};
+  const size_t num_threads = std::thread::hardware_concurrency();
+  // const size_t num_threads = 2;
+  for (size_t i = 0; i < num_threads; ++i)
+  {
+    // stop making threads if everything is done
+    if (tasks.empty())
+    {
+      break;
+    }
+    threads.emplace_back([&]() {
+#ifdef DEBUG_PARALLEL
+      // get once since reference will change value
+      const auto n = i;
+      size_t count{0};
+#endif
+      while (!tasks.empty())
+      {
+        std::packaged_task<_Tp()> t;
+        {
+          std::unique_lock lk(m);
+          if (tasks.empty())
+          {
+            break;
+          }
+          t = std::move(tasks.front());
+          tasks.pop_front();
+        }
+        t();
+#ifdef DEBUG_PARALLEL
+        ++count;
+#endif
+      }
+#ifdef DEBUG_PARALLEL
+      cout << std::format("thread {:03d} did {:05d} jobs\n", n, count);
+#endif
+    });
+    // threads.back().detach();
+  }
+  for (auto& t : threads)
+  {
+    t.join();
   }
   _Tp result = __init;
   while (0 < results.size())
