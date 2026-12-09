@@ -3,13 +3,6 @@
 #define FS_PARALLEL_H
 #include "../stdafx.h"
 #include "Semaphore.h"
-#define USE_FUTURES
-#undef USE_FUTURES
-#ifdef USE_FUTURES
-#include <future>
-#else
-#include "ThreadPool.h"
-#endif
 namespace fs
 {
 namespace parallel
@@ -35,9 +28,6 @@ void do_for_each(T& for_list, F fct)
 template <typename T, typename F>
 void do_par_each(T& for_list, F fct)
 {
-#ifdef USE_FUTURES
-  parallel::ThreadPool::instance().do_par_each(for_list, fct);
-#else
   std::for_each(
 #if !defined(__APPLE__) || !defined(__clang__)
     // apple clang doesn't support this?
@@ -47,7 +37,6 @@ void do_par_each(T& for_list, F fct)
     for_list.end(),
     fct
   );
-#endif
 }
 ///////////////////////////////////////////////////////////////
 // mangled version of std::transform_reduce() that calls .begin() and .end()
@@ -59,11 +48,6 @@ _Tp do_transform_reduce(
   _UnaryOperation __unary_op
 )
 {
-#ifdef USE_FUTURES
-  return parallel::ThreadPool::instance().do_transform_reduce(
-    container, __init, __binary_op, __unary_op
-  );
-#else
   // to help compiler determine type
   using _ForwardIterator = decltype(container.begin());
   return std::transform_reduce(
@@ -77,16 +61,7 @@ _Tp do_transform_reduce(
     __binary_op,
     __unary_op
   );
-#endif
 }
-///////////////////////////////////////////////////////////////
-// mangled version of std::transform_reduce() that calls .begin() and .end()
-// template <typename _ForwardIteratorSource, typename _ForwardIteratorSink, class _UnaryOperation>
-// void do_transform(
-//   const _ForwardIteratorSource& container,
-//   _ForwardIteratorSink ret,
-//   _UnaryOperation __unary_op
-// )
 template <class _Tp, class _ForwardIteratorSource, class __OutputIterator, class _UnaryOperation>
 __OutputIterator do_transform(
   _ForwardIteratorSource __from,
@@ -96,13 +71,6 @@ __OutputIterator do_transform(
 {
   // using _Tp = decltype(*__result);
   // to help compiler determine type
-#ifdef USE_FUTURES
-  // HACK: std::execution::par isn't spawning threads
-  // do all calls that should be parallel through this and then figure out the solution in one
-  // place assume _Tp must be the return type for _UnaryOperation if used as init value
-  using namespace parallel;
-  return ThreadPool::instance().do_transform<_Tp>(__from, __result, __op);
-#else
   using _ForwardIterator = decltype(__from.begin());
   return std::transform(
 #if !defined(__APPLE__) || !defined(__clang__)
@@ -114,7 +82,6 @@ __OutputIterator do_transform(
     static_cast<__OutputIterator>(__result),
     static_cast<_UnaryOperation>(__op)
   );
-#endif
 }
 template <typename M, class F>
 const M merge_maps_generic(const M& lhs, const M& rhs, F f)
