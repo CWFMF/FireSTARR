@@ -80,23 +80,19 @@ public:
     using _ForwardIterator = decltype(__from.begin());
     using V = _ForwardIterator::value_type;
     std::list<std::future<void>> futures{};
+    for (const V& v : __from)
     {
-      {
-        for (const V& v : __from)
-        {
-          std::packaged_task<void()> t{[&](auto& cur, auto& value) {
-            return [&]() { cur = std::move(__op(value)); };
-          }(*__result, v)};
-          futures.push_back(t.get_future());
-          {   // task includes copying to output
-            std::unique_lock lk{mutex_};
-            tasks.emplace_back(std::move(t));
-          }
-          // move to next output location
-          ++__result;
-          cv.notify_one();
-        }
+      std::packaged_task<void()> t{[&](auto& cur, auto& value) {
+        return [&]() { cur = std::move(__op(value)); };
+      }(*__result, v)};
+      futures.push_back(t.get_future());
+      {   // task includes copying to output
+        std::unique_lock lk{mutex_};
+        tasks.emplace_back(std::move(t));
       }
+      // move to next output location
+      ++__result;
+      cv.notify_one();
     }
     wait_for_futures(futures);
     return __result;
@@ -107,21 +103,17 @@ public:
     using _ForwardIterator = decltype(__from.begin());
     using V = _ForwardIterator::value_type;
     std::list<std::future<void>> futures{};
+    for (const V& v : __from)
     {
-      {
-        for (const V& v : __from)
-        {
-          // no return value to copy so just call with bind()
-          std::packaged_task<void()> t{std::bind(__op, v)};
-          futures.push_back(t.get_future());
-          {   // task includes copying to output
-            std::unique_lock lk{mutex_};
-            tasks.emplace_back(std::move(t));
-          }
-          // move to next output location
-          cv.notify_one();
-        }
+      // no return value to copy so just call with bind()
+      std::packaged_task<void()> t{std::bind(__op, v)};
+      futures.push_back(t.get_future());
+      {   // task includes copying to output
+        std::unique_lock lk{mutex_};
+        tasks.emplace_back(std::move(t));
       }
+      // move to next output location
+      cv.notify_one();
     }
     wait_for_futures(futures);
   }
@@ -143,28 +135,24 @@ public:
     std::mutex m{};
     _Tp result = __init;
     std::list<std::future<void>> futures{};
+    for (const V& v : __from)
     {
-      {
-        for (const V& v : __from)
-        {
-          // still use copy because pool threads expect void()
-          std::packaged_task<void()> t{[&](auto& value) {
-            return [&]() {
-              _Tp r = std::move(__unary_op(value));
-              {
-                std::scoped_lock lk{m};
-                result = __binary_op(result, r);
-              }
-            };
-          }(v)};
-          futures.push_back(t.get_future());
-          {   // task includes copying to output
-            std::unique_lock lk{mutex_};
-            tasks.emplace_back(std::move(t));
+      // still use copy because pool threads expect void()
+      std::packaged_task<void()> t{[&](auto& value) {
+        return [&]() {
+          _Tp r = std::move(__unary_op(value));
+          {
+            std::scoped_lock lk{m};
+            result = __binary_op(result, r);
           }
-          cv.notify_one();
-        }
+        };
+      }(v)};
+      futures.push_back(t.get_future());
+      {   // task includes copying to output
+        std::unique_lock lk{mutex_};
+        tasks.emplace_back(std::move(t));
       }
+      cv.notify_one();
     }
     wait_for_futures(futures);
     return result;
