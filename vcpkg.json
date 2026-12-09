@@ -1,5 +1,6 @@
 {
   "dependencies": [
+    "tbb",
     "libgeotiff",
     {
       "name": "tiff",
