@@ -96,8 +96,8 @@ private:
 public:
   template <class _Tp, class _ForwardIteratorSource, class __OutputIterator, class _UnaryOperation>
   __OutputIterator do_transform(
-    _ForwardIteratorSource __from,
-    __OutputIterator __result,
+    _ForwardIteratorSource& __from,
+    __OutputIterator& __result,
     _UnaryOperation __op
   )
   {
