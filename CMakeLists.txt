@@ -40,8 +40,8 @@ set(VCPKG_BUILD_TYPE release)
 set(CMAKE_TOOLCHAIN_FILE "${VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
   CACHE STRING "Vcpkg toolchain file")
 
+set(BUILD_SHARED_LIBS OFF)
 if(WIN32)
-  set(BUILD_SHARED_LIBS OFF)
   set(CMAKE_FIND_LIBRARY_SUFFIXES ".lib")
 
 #   # Enable Hot Reload for MSVC compilers if supported.
@@ -168,6 +168,8 @@ else()
   target_include_directories(${target_name} PUBLIC ${DIR_SRC} ${DIR_SRC_TEST})
 endif()
   target_link_libraries(${target_name} PUBLIC fs)
+  find_package(TBB CONFIG REQUIRED)
+  target_link_libraries(${target_name} PRIVATE TBB::tbb TBB::tbbmalloc)
 # FIX: wrap anything new that might be breaking windows workflow
 if(LINUX)
   if(ASAN_ARGS)
