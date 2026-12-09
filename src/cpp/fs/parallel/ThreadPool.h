@@ -59,6 +59,18 @@ private:
     }
   }
 
+private:
+  void wait_for_futures(std::list<std::future<void>>& futures) noexcept
+  {
+    while (0 < futures.size())
+    {
+      auto f = std::move(futures.front());
+      futures.pop_front();
+      // already copied
+      f.get();
+    }
+  }
+
 public:
   template <class _Tp, class _ForwardIteratorSource, class __OutputIterator, class _UnaryOperation>
   __OutputIterator do_transform(
@@ -88,13 +100,7 @@ public:
         }
       }
     }
-    while (0 < futures.size())
-    {
-      auto f = std::move(futures.front());
-      futures.pop_front();
-      // already copied
-      f.get();
-    }
+    wait_for_futures(futures);
     return __result;
   }
   template <typename _ForwardIteratorSource, typename _UnaryOperation>
@@ -119,14 +125,7 @@ public:
         }
       }
     }
-    // still need to wait for results
-    while (0 < futures.size())
-    {
-      auto f = std::move(futures.front());
-      futures.pop_front();
-      // already copied
-      f.get();
-    }
+    wait_for_futures(futures);
   }
   template <
     typename _ForwardIteratorSource,
@@ -169,13 +168,7 @@ public:
         }
       }
     }
-    while (0 < futures.size())
-    {
-      auto f = std::move(futures.front());
-      futures.pop_front();
-      // already copied
-      f.get();
-    }
+    wait_for_futures(futures);
     return result;
     // return __result;
   }
