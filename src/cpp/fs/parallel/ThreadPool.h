@@ -144,7 +144,6 @@ public:
     using _ForwardIterator = decltype(__from.begin());
     using V = _ForwardIterator::value_type;
     // NOTE: order of results is not specified, so __binary_op() can't change results based on order
-    std::mutex m{};
     std::vector<std::future<void>> futures{};
     std::list<std::packaged_task<void()>> tasks{};
     std::vector<_Tp> results{};
