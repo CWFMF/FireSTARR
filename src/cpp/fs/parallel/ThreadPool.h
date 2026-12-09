@@ -35,7 +35,7 @@ private:
 #endif
         while (!stopped_)
         {
-          std::packaged_task<void()> t;
+          task_type t;
           {
             std::unique_lock lk(mutex_);
             cv_.wait(lk, [&]() { return stopped_ || !tasks_.empty(); });
@@ -59,11 +59,15 @@ private:
       // threads.back().detach();
     }
   }
+  using future_type = std::future<void>;
+  using task_type = std::packaged_task<void()>;
+  using futures_type = std::vector<future_type>;
+  using tasks_type = std::list<task_type>;
 
 private:
   void wait_for_futures(
-    std::list<std::packaged_task<void()>>& tasks,
-    std::vector<std::future<void>>& futures,
+    tasks_type& tasks,
+    futures_type& futures,
     std::optional<std::function<void(const size_t)>> when_done = {}
   ) noexcept
   {
@@ -98,11 +102,11 @@ public:
   {
     using _ForwardIterator = decltype(__from.begin());
     using V = _ForwardIterator::value_type;
-    std::vector<std::future<void>> futures{};
-    std::list<std::packaged_task<void()>> tasks{};
+    futures_type futures{};
+    tasks_type tasks{};
     for (const V& v : __from)
     {
-      std::packaged_task<void()> t{[&](auto& cur, auto& value) {
+      task_type t{[&](auto& cur, auto& value) {
         return [&]() { cur = std::move(__op(value)); };
       }(*__result, v)};
       futures.push_back(t.get_future());
@@ -118,12 +122,12 @@ public:
   {
     using _ForwardIterator = decltype(__from.begin());
     using V = _ForwardIterator::value_type;
-    std::vector<std::future<void>> futures{};
-    std::list<std::packaged_task<void()>> tasks{};
+    futures_type futures{};
+    tasks_type tasks{};
     for (const V& v : __from)
     {
       // no return value to copy so just call with bind()
-      std::packaged_task<void()> t{std::bind(__op, v)};
+      task_type t{std::bind(__op, v)};
       futures.push_back(t.get_future());
       tasks.emplace_back(std::move(t));
     }
@@ -144,14 +148,14 @@ public:
     using _ForwardIterator = decltype(__from.begin());
     using V = _ForwardIterator::value_type;
     // NOTE: order of results is not specified, so __binary_op() can't change results based on order
-    std::vector<std::future<void>> futures{};
-    std::list<std::packaged_task<void()>> tasks{};
+    futures_type futures{};
+    tasks_type tasks{};
     std::vector<_Tp> results{};
     size_t i = 0;
     for (const V& v : __from)
     {
       // still use copy because pool threads expect void()
-      std::packaged_task<void()> t{[&](const size_t n, auto& value) {
+      task_type t{[&](const size_t n, auto& value) {
         return [&]() { results[n] = std::move(__unary_op(value)); };
       }(i, v)};
       futures.push_back(t.get_future());
@@ -181,7 +185,7 @@ private:
   bool stopped_{false};
   size_t num_threads_{};
   // task list is static so static threads see it
-  std::list<std::packaged_task<void()>> tasks_{};
+  tasks_type tasks_{};
   std::list<std::thread> threads_;
   std::condition_variable cv_{};
   mutex mutex_{};
