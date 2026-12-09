@@ -2,13 +2,13 @@
 #ifndef FS_PARALLEL_H
 #define FS_PARALLEL_H
 #include "../stdafx.h"
-#include <mutex>
 #include "Semaphore.h"
-#include "ThreadPool.h"
 #define USE_FUTURES
-// #undef USE_FUTURES
+#undef USE_FUTURES
 #ifdef USE_FUTURES
 #include <future>
+#else
+#include "ThreadPool.h"
 #endif
 namespace fs
 {
