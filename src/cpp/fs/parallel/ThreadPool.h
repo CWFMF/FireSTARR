@@ -60,8 +60,19 @@ private:
   }
 
 private:
-  void wait_for_futures(std::list<std::future<void>>& futures) noexcept
+  void wait_for_futures(
+    std::list<std::packaged_task<void()>>& tasks,
+    std::list<std::future<void>>& futures
+  ) noexcept
   {
+    {
+      std::unique_lock lk{mutex_};
+      for (auto& t : tasks)
+      {
+        tasks_.push_back(std::move(t));
+        cv_.notify_one();
+      }
+    }
     // no need to remove from list
     for (auto& f : futures)
     {
@@ -80,21 +91,18 @@ public:
     using _ForwardIterator = decltype(__from.begin());
     using V = _ForwardIterator::value_type;
     std::list<std::future<void>> futures{};
+    std::list<std::packaged_task<void()>> tasks{};
     for (const V& v : __from)
     {
       std::packaged_task<void()> t{[&](auto& cur, auto& value) {
         return [&]() { cur = std::move(__op(value)); };
       }(*__result, v)};
       futures.push_back(t.get_future());
-      {   // task includes copying to output
-        std::unique_lock lk{mutex_};
-        tasks_.emplace_back(std::move(t));
-      }
+      tasks.emplace_back(std::move(t));
       // move to next output location
       ++__result;
-      cv_.notify_one();
     }
-    wait_for_futures(futures);
+    wait_for_futures(tasks, futures);
     return __result;
   }
   template <typename _ForwardIteratorSource, typename _UnaryOperation>
@@ -103,19 +111,15 @@ public:
     using _ForwardIterator = decltype(__from.begin());
     using V = _ForwardIterator::value_type;
     std::list<std::future<void>> futures{};
+    std::list<std::packaged_task<void()>> tasks{};
     for (const V& v : __from)
     {
       // no return value to copy so just call with bind()
       std::packaged_task<void()> t{std::bind(__op, v)};
       futures.push_back(t.get_future());
-      {   // task includes copying to output
-        std::unique_lock lk{mutex_};
-        tasks_.emplace_back(std::move(t));
-      }
-      // move to next output location
-      cv_.notify_one();
+      tasks.emplace_back(std::move(t));
     }
-    wait_for_futures(futures);
+    wait_for_futures(tasks, futures);
   }
   template <
     typename _ForwardIteratorSource,
@@ -135,6 +139,7 @@ public:
     std::mutex m{};
     _Tp result = __init;
     std::list<std::future<void>> futures{};
+    std::list<std::packaged_task<void()>> tasks{};
     for (const V& v : __from)
     {
       // still use copy because pool threads expect void()
@@ -148,13 +153,9 @@ public:
         };
       }(v)};
       futures.push_back(t.get_future());
-      {   // task includes copying to output
-        std::unique_lock lk{mutex_};
-        tasks_.emplace_back(std::move(t));
-      }
-      cv_.notify_one();
+      tasks.emplace_back(std::move(t));
     }
-    wait_for_futures(futures);
+    wait_for_futures(tasks, futures);
     return result;
     // return __result;
   }
