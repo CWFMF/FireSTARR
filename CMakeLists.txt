@@ -136,79 +136,79 @@ add_subdirectory(${DIR_SRC_TEST_ROOT}/common)
 add_subdirectory(${DIR_SRC_TEST_ROOT}/fbp)
 add_subdirectory(${DIR_SRC_TEST_ROOT}/fwi)
 
-function(add_bin bin)
-  message("Adding binary for ${bin}")
+function(add_bin target_name)
+  message("Adding binary for ${target_name}")
   # HACK: put actual tests in test folder but use same function for main binary
-  if(${bin} MATCHES "^test_*")
+  if(${target_name} MATCHES "^test_*")
     # use front of file name to determine files to include
-    string(REGEX REPLACE "^test_([^_]*).*$" "\\1" bin_root "${bin}")
+    string(REGEX REPLACE "^test_([^_]*).*$" "\\1" bin_root "${target_name}")
     set(DIR_SRC_TEST ${DIR_SRC_TEST_ROOT}/${bin_root})
     # file(GLOB FILES_TEST_CPP ${DIR_SRC_TEST}/*.cpp)
     # # include test folder for common code
     # file(GLOB FILES_TEST_COMMON_CPP ${DIR_SRC_TEST_COMMON}/*.cpp)
-    set(FILE_BIN_CPP ${DIR_SRC_TEST_ROOT}/${bin}.cpp)
+    set(FILE_BIN_CPP ${DIR_SRC_TEST_ROOT}/${target_name}.cpp)
     set(FILES_TEST_CPP ${FILES_TEST_CPP} ${FILES_TEST_COMMON_CPP})
     message("FILES_TEST_CPP=${FILES_TEST_CPP}")
   else()
-    set(FILE_BIN_CPP ${DIR_SRC}/${bin}.cpp)
+    set(FILE_BIN_CPP ${DIR_SRC}/${target_name}.cpp)
     set(FILES_TEST_CPP "")
   endif()
-  # include file with main() for each bin
-  add_executable(${bin} ${FILE_BIN_CPP} ${FILE_VERSION_CPP} ${FILES_TEST_CPP})
-  if(${bin} MATCHES "^test_*")
-    target_link_libraries(${bin} PUBLIC lib_test_common)
+  # include file with main() for each target_name
+  add_executable(${target_name} ${FILE_BIN_CPP} ${FILE_VERSION_CPP} ${FILES_TEST_CPP})
+  if(${target_name} MATCHES "^test_*")
+    target_link_libraries(${target_name} PUBLIC lib_test_common)
     if(EXISTS ${DIR_SRC_TEST})
-      target_link_libraries(${bin} PUBLIC lib_test_${bin_root})
+      target_link_libraries(${target_name} PUBLIC lib_test_${bin_root})
     endif()
   endif()
 # FIX: wrap anything new that might be breaking windows workflow
 if(LINUX)
-  target_include_directories(${bin} PRIVATE ${DIR_SRC} ${DIR_SRC_TEST})
+  target_include_directories(${target_name} PRIVATE ${DIR_SRC} ${DIR_SRC_TEST})
 else()
-  target_include_directories(${bin} PUBLIC ${DIR_SRC} ${DIR_SRC_TEST})
+  target_include_directories(${target_name} PUBLIC ${DIR_SRC} ${DIR_SRC_TEST})
 endif()
-  target_link_libraries(${bin} PUBLIC fs)
+  target_link_libraries(${target_name} PUBLIC fs)
 # FIX: wrap anything new that might be breaking windows workflow
 if(LINUX)
   if(ASAN_ARGS)
     add_compile_options(${ASAN_ARGS})
-    target_link_options(${bin} BEFORE PUBLIC ${ASAN_ARGS})
+    target_link_options(${target_name} BEFORE PUBLIC ${ASAN_ARGS})
   else()
-    target_link_options(${bin} BEFORE PRIVATE ${ASAN_ARGS})
-    target_link_libraries(${bin} PRIVATE -static)
-    target_link_libraries(${bin} PRIVATE -static-libgcc -static-libstdc++)
+    target_link_options(${target_name} BEFORE PRIVATE ${ASAN_ARGS})
+    target_link_libraries(${target_name} PRIVATE -static)
+    target_link_libraries(${target_name} PRIVATE -static-libgcc -static-libstdc++)
   endif()
 endif()
 # FIX: wrap anything new that might be breaking windows workflow
   add_custom_command(
-    TARGET ${bin}
+    TARGET ${target_name}
     POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:${bin}> ../)
+    COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:${target_name}> ../)
   # HACK: ensure built for testing
-  add_test(build_${bin}
-      "${CMAKE_COMMAND}" --build ${CMAKE_BINARY_DIR} --target ${bin})
-  set_tests_properties(build_${bin}
+  add_test(build_${target_name}
+      "${CMAKE_COMMAND}" --build ${CMAKE_BINARY_DIR} --target ${target_name})
+  set_tests_properties(build_${target_name}
     PROPERTIES DEPENDS ${PROJECT_NAME})
   if (APPLE)
-    target_link_options(${bin} PRIVATE LINKER:-no_warn_duplicate_libraries)
+    target_link_options(${target_name} PRIVATE LINKER:-no_warn_duplicate_libraries)
   endif()
-  if(NOT "${PROJECT_NAME}" STREQUAL "${bin}")
-    set_tests_properties(build_${bin}
-      PROPERTIES FIXTURES_SETUP ${bin}_fixture)
+  if(NOT "${PROJECT_NAME}" STREQUAL "${target_name}")
+    set_tests_properties(build_${target_name}
+      PROPERTIES FIXTURES_SETUP ${target_name}_fixture)
     # HACK: run tests from root so settings.ini is correct
-    set(bin_dir "$<TARGET_FILE_DIR:${bin}>/..")
-    set(bin_path "${bin_dir}/${bin}")
+    set(bin_dir "$<TARGET_FILE_DIR:${target_name}>/..")
+    set(bin_path "${bin_dir}/${target_name}")
     add_test(
-      NAME ${bin}
+      NAME ${target_name}
       WORKING_DIRECTORY "${bin_dir}"
       COMMAND "${bin_path}" -v)
     if(WIN32)
       set_property(
-        TEST ${bin}
-        PROPERTY ENVIRONMENT_MODIFICATION PATH=path_list_append:$<TARGET_RUNTIME_DLL_DIRS:${bin}>)
+        TEST ${target_name}
+        PROPERTY ENVIRONMENT_MODIFICATION PATH=path_list_append:$<TARGET_RUNTIME_DLL_DIRS:${target_name}>)
     endif()
-    set_tests_properties(${bin}
-      PROPERTIES FIXTURES_REQUIRED ${bin}_fixture)
+    set_tests_properties(${target_name}
+      PROPERTIES FIXTURES_REQUIRED ${target_name}_fixture)
   endif()
 endfunction()
 
@@ -216,9 +216,9 @@ add_bin(${PROJECT_NAME})
 
 # create test target for every file in directory
 file(GLOB FILES_TEST_ROOT_CPP ${DIR_SRC_TEST_ROOT}/*.cpp)
-foreach(bin ${FILES_TEST_ROOT_CPP})
-  string(REGEX REPLACE ".*\/([^/]+)\.cpp$" "\\1" bin "${bin}")
-  add_bin(${bin})
+foreach(target_name ${FILES_TEST_ROOT_CPP})
+  string(REGEX REPLACE ".*\/([^/]+)\.cpp$" "\\1" target_name "${target_name}")
+  add_bin(${target_name})
 endforeach()
 
 # HACK: find first copy of proj.db and copy to same directory as binary
