@@ -11,14 +11,14 @@ class ThreadPool
 public:
   ~ThreadPool() noexcept
   {
-    stopped = true;
-    cv.notify_all();
+    stopped_ = true;
+    cv_.notify_all();
     // threads are all detached, so should just stop
-    for (auto& t : threads)
+    for (auto& t : threads_)
     {
       t.join();
     }
-    threads.clear();
+    threads_.clear();
   }
 
 private:
@@ -26,25 +26,25 @@ private:
   {
     for (size_t i = 0; i < num_threads_; ++i)
     {
-      threads.emplace_back([&]() {
+      threads_.emplace_back([&]() {
 #ifdef DEBUG_PARALLEL
         // get once since reference will change value
         const auto n = i;
         size_t count{0};
 #endif
-        while (!stopped)
+        while (!stopped_)
         {
           std::packaged_task<void()> t;
           {
             std::unique_lock lk(mutex_);
-            cv.wait(lk, [&]() { return stopped || !tasks.empty(); });
-            if (stopped || tasks.empty())
+            cv_.wait(lk, [&]() { return stopped_ || !tasks_.empty(); });
+            if (stopped_ || tasks_.empty())
             {
               // loop forever, but do nothing this time
               continue;
             }
-            t = std::move(tasks.front());
-            tasks.pop_front();
+            t = std::move(tasks_.front());
+            tasks_.pop_front();
           }
           t();
 #ifdef DEBUG_PARALLEL
@@ -88,11 +88,11 @@ public:
       futures.push_back(t.get_future());
       {   // task includes copying to output
         std::unique_lock lk{mutex_};
-        tasks.emplace_back(std::move(t));
+        tasks_.emplace_back(std::move(t));
       }
       // move to next output location
       ++__result;
-      cv.notify_one();
+      cv_.notify_one();
     }
     wait_for_futures(futures);
     return __result;
@@ -110,10 +110,10 @@ public:
       futures.push_back(t.get_future());
       {   // task includes copying to output
         std::unique_lock lk{mutex_};
-        tasks.emplace_back(std::move(t));
+        tasks_.emplace_back(std::move(t));
       }
       // move to next output location
-      cv.notify_one();
+      cv_.notify_one();
     }
     wait_for_futures(futures);
   }
@@ -150,9 +150,9 @@ public:
       futures.push_back(t.get_future());
       {   // task includes copying to output
         std::unique_lock lk{mutex_};
-        tasks.emplace_back(std::move(t));
+        tasks_.emplace_back(std::move(t));
       }
-      cv.notify_one();
+      cv_.notify_one();
     }
     wait_for_futures(futures);
     return result;
@@ -170,12 +170,12 @@ public:
   }
 
 private:
-  bool stopped{false};
+  bool stopped_{false};
   size_t num_threads_{};
   // task list is static so static threads see it
-  std::list<std::packaged_task<void()>> tasks{};
-  std::list<std::thread> threads;
-  std::condition_variable cv{};
+  std::list<std::packaged_task<void()>> tasks_{};
+  std::list<std::thread> threads_;
+  std::condition_variable cv_{};
   mutex mutex_{};
 };
 }
