@@ -62,11 +62,9 @@ private:
 private:
   void wait_for_futures(std::list<std::future<void>>& futures) noexcept
   {
-    while (0 < futures.size())
+    // no need to remove from list
+    for (auto& f : futures)
     {
-      auto f = std::move(futures.front());
-      futures.pop_front();
-      // already copied
       f.get();
     }
   }
