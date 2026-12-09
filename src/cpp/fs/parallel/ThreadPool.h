@@ -62,7 +62,8 @@ private:
 private:
   void wait_for_futures(
     std::list<std::packaged_task<void()>>& tasks,
-    std::list<std::future<void>>& futures
+    std::vector<std::future<void>>& futures,
+    std::function<void(const size_t)> when_done
   ) noexcept
   {
     {
@@ -74,9 +75,12 @@ private:
       }
     }
     // no need to remove from list
-    for (auto& f : futures)
+    for (size_t i = 0; i < futures.size(); ++i)
     {
+      auto& f = futures[i];
       f.get();
+      // call function that needs to happen when this future is done
+      when_done(i);
     }
   }
 
@@ -90,7 +94,7 @@ public:
   {
     using _ForwardIterator = decltype(__from.begin());
     using V = _ForwardIterator::value_type;
-    std::list<std::future<void>> futures{};
+    std::vector<std::future<void>> futures{};
     std::list<std::packaged_task<void()>> tasks{};
     for (const V& v : __from)
     {
@@ -102,7 +106,8 @@ public:
       // move to next output location
       ++__result;
     }
-    wait_for_futures(tasks, futures);
+    std::function do_nothing = [](const size_t) { };
+    wait_for_futures(tasks, futures, do_nothing);
     return __result;
   }
   template <typename _ForwardIteratorSource, typename _UnaryOperation>
@@ -110,7 +115,7 @@ public:
   {
     using _ForwardIterator = decltype(__from.begin());
     using V = _ForwardIterator::value_type;
-    std::list<std::future<void>> futures{};
+    std::vector<std::future<void>> futures{};
     std::list<std::packaged_task<void()>> tasks{};
     for (const V& v : __from)
     {
@@ -119,7 +124,8 @@ public:
       futures.push_back(t.get_future());
       tasks.emplace_back(std::move(t));
     }
-    wait_for_futures(tasks, futures);
+    std::function do_nothing = [](const size_t) { };
+    wait_for_futures(tasks, futures, do_nothing);
   }
   template <
     typename _ForwardIteratorSource,
@@ -137,7 +143,7 @@ public:
     using V = _ForwardIterator::value_type;
     // NOTE: order of results is not specified, so __binary_op() can't change results based on order
     std::mutex m{};
-    std::list<std::future<void>> futures{};
+    std::vector<std::future<void>> futures{};
     std::list<std::packaged_task<void()>> tasks{};
     std::vector<_Tp> results{};
     size_t i = 0;
@@ -152,12 +158,11 @@ public:
       ++i;
     }
     results.resize(i);
-    wait_for_futures(tasks, futures);
     _Tp result = __init;
-    for (_Tp& r : results)
-    {
-      result = __binary_op(result, r);
-    }
+    std::function<void(size_t)> reduce = [&](const size_t) {
+      result = __binary_op(result, results[i]);
+    };
+    wait_for_futures(tasks, futures, reduce);
     return result;
   }
   // void stop() noexcept
