@@ -137,27 +137,28 @@ public:
     using V = _ForwardIterator::value_type;
     // NOTE: order of results is not specified, so __binary_op() can't change results based on order
     std::mutex m{};
-    _Tp result = __init;
     std::list<std::future<void>> futures{};
     std::list<std::packaged_task<void()>> tasks{};
+    std::vector<_Tp> results{};
+    size_t i = 0;
     for (const V& v : __from)
     {
       // still use copy because pool threads expect void()
-      std::packaged_task<void()> t{[&](auto& value) {
-        return [&]() {
-          _Tp r = std::move(__unary_op(value));
-          {
-            std::scoped_lock lk{m};
-            result = __binary_op(result, r);
-          }
-        };
-      }(v)};
+      std::packaged_task<void()> t{[&](const size_t n, auto& value) {
+        return [&]() { results[n] = std::move(__unary_op(value)); };
+      }(i, v)};
       futures.push_back(t.get_future());
       tasks.emplace_back(std::move(t));
+      ++i;
     }
+    results.resize(i);
     wait_for_futures(tasks, futures);
+    _Tp result = __init;
+    for (_Tp& r : results)
+    {
+      result = __binary_op(result, r);
+    }
     return result;
-    // return __result;
   }
   // void stop() noexcept
   // {
