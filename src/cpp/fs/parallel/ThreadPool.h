@@ -3,6 +3,7 @@
 #define FS_PARALLEL_THREAD_POOL_H
 #include "../stdafx.h"
 #include <condition_variable>
+#include <cstddef>
 #include <mutex>
 namespace fs::parallel
 {
@@ -63,7 +64,7 @@ private:
   void wait_for_futures(
     std::list<std::packaged_task<void()>>& tasks,
     std::vector<std::future<void>>& futures,
-    std::function<void(const size_t)> when_done
+    std::optional<std::function<void(const size_t)>> when_done = {}
   ) noexcept
   {
     {
@@ -80,7 +81,10 @@ private:
       auto& f = futures[i];
       f.get();
       // call function that needs to happen when this future is done
-      when_done(i);
+      if (when_done.has_value())
+      {
+        when_done.value()(i);
+      }
     }
   }
 
@@ -106,8 +110,7 @@ public:
       // move to next output location
       ++__result;
     }
-    std::function do_nothing = [](const size_t) { };
-    wait_for_futures(tasks, futures, do_nothing);
+    wait_for_futures(tasks, futures);
     return __result;
   }
   template <typename _ForwardIteratorSource, typename _UnaryOperation>
@@ -124,8 +127,7 @@ public:
       futures.push_back(t.get_future());
       tasks.emplace_back(std::move(t));
     }
-    std::function do_nothing = [](const size_t) { };
-    wait_for_futures(tasks, futures, do_nothing);
+    wait_for_futures(tasks, futures);
   }
   template <
     typename _ForwardIteratorSource,
