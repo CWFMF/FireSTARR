@@ -65,17 +65,18 @@ private:
   using tasks_type = std::list<task_type>;
 
 private:
-  void wait_for_futures(
+  void wait_for_tasks(
     tasks_type& tasks,
-    futures_type& futures,
     std::optional<std::function<void(const size_t)>> when_done = {}
   ) noexcept
   {
+    futures_type futures{};
     {
       std::unique_lock lk{mutex_};
       for (auto& t : tasks)
       {
         tasks_.push_back(std::move(t));
+        futures.emplace_back(tasks_.back().get_future());
         cv_.notify_one();
       }
     }
@@ -102,18 +103,16 @@ public:
   {
     using _ForwardIterator = decltype(__from.begin());
     using V = _ForwardIterator::value_type;
-    futures_type futures{};
     tasks_type tasks{};
     for (const V& v : __from)
     {
       tasks.emplace_back([&](auto& cur, auto& value) {
         return [&]() { cur = std::move(__op(value)); };
       }(*__result, v));
-      futures.push_back(tasks.back().get_future());
       // move to next output location
       ++__result;
     }
-    wait_for_futures(tasks, futures);
+    wait_for_tasks(tasks);
     return __result;
   }
   template <typename _ForwardIteratorSource, typename _UnaryOperation>
@@ -121,15 +120,13 @@ public:
   {
     using _ForwardIterator = decltype(__from.begin());
     using V = _ForwardIterator::value_type;
-    futures_type futures{};
     tasks_type tasks{};
     for (const V& v : __from)
     {
       // no return value to copy so just call with bind()
       tasks.emplace_back(std::bind(__op, v));
-      futures.push_back(tasks.back().get_future());
     }
-    wait_for_futures(tasks, futures);
+    wait_for_tasks(tasks);
   }
   template <
     typename _ForwardIteratorSource,
@@ -146,7 +143,6 @@ public:
     using _ForwardIterator = decltype(__from.begin());
     using V = _ForwardIterator::value_type;
     // NOTE: order of results is not specified, so __binary_op() can't change results based on order
-    futures_type futures{};
     tasks_type tasks{};
     std::vector<_Tp> results{};
     size_t i = 0;
@@ -156,7 +152,6 @@ public:
       tasks.emplace_back([&](const size_t n, auto& value) {
         return [&]() { results[n] = std::move(__unary_op(value)); };
       }(i, v));
-      futures.push_back(tasks.back().get_future());
       ++i;
     }
     results.resize(i);
@@ -164,7 +159,7 @@ public:
     std::function<void(size_t)> reduce = [&](const size_t) {
       result = __binary_op(result, results[i]);
     };
-    wait_for_futures(tasks, futures, reduce);
+    wait_for_tasks(tasks, reduce);
     return result;
   }
   // void stop() noexcept
