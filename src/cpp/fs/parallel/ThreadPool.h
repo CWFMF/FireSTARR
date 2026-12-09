@@ -145,6 +145,7 @@ public:
     // NOTE: order of results is not specified, so __binary_op() can't change results based on order
     tasks_type tasks{};
     std::vector<_Tp> results{};
+    results.resize(__from.size());
     size_t i = 0;
     for (const V& v : __from)
     {
@@ -154,7 +155,7 @@ public:
       }(i, v));
       ++i;
     }
-    results.resize(i);
+    // results.resize(i);
     _Tp result = __init;
     std::function<void(size_t)> reduce = [&](const size_t) {
       result = __binary_op(result, results[i]);
