@@ -106,11 +106,10 @@ public:
     tasks_type tasks{};
     for (const V& v : __from)
     {
-      task_type t{[&](auto& cur, auto& value) {
+      tasks.emplace_back([&](auto& cur, auto& value) {
         return [&]() { cur = std::move(__op(value)); };
-      }(*__result, v)};
-      futures.push_back(t.get_future());
-      tasks.emplace_back(std::move(t));
+      }(*__result, v));
+      futures.push_back(tasks.back().get_future());
       // move to next output location
       ++__result;
     }
@@ -127,9 +126,8 @@ public:
     for (const V& v : __from)
     {
       // no return value to copy so just call with bind()
-      task_type t{std::bind(__op, v)};
-      futures.push_back(t.get_future());
-      tasks.emplace_back(std::move(t));
+      tasks.emplace_back(std::bind(__op, v));
+      futures.push_back(tasks.back().get_future());
     }
     wait_for_futures(tasks, futures);
   }
@@ -155,11 +153,10 @@ public:
     for (const V& v : __from)
     {
       // still use copy because pool threads expect void()
-      task_type t{[&](const size_t n, auto& value) {
+      tasks.emplace_back([&](const size_t n, auto& value) {
         return [&]() { results[n] = std::move(__unary_op(value)); };
-      }(i, v)};
-      futures.push_back(t.get_future());
-      tasks.emplace_back(std::move(t));
+      }(i, v));
+      futures.push_back(tasks.back().get_future());
       ++i;
     }
     results.resize(i);
