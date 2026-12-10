@@ -37,6 +37,12 @@ void Thresholds::make_threshold(
 }
 [[nodiscard]] ThresholdSize Thresholds::at(const DurationSize time) const
 {
-  return probabilities_.at(time_index(time - start_day_));
+  const auto t = time_index(time - start_day_);
+  if (probabilities_.size() <= t)
+  {
+    // always survive if out of weather range
+    return 0.0;
+  }
+  return probabilities_.at(t);
 }
 }

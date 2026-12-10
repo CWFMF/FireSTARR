@@ -112,9 +112,14 @@ Survival::Survival(const ptr<const FireWeather> fire_wx)
 ThresholdSize Survival::survival_probability(const DurationSize time, const FuelCodeSize& in_fuel)
   const
 {
-  return static_cast<ThresholdSize>(
-    survival_probability_.at(in_fuel).at(time_index(time, weather_->minDate()))
-  );
+  const auto t = time_index(time, weather_->minDate());
+  const auto& by_fuel = survival_probability_.at(in_fuel);
+  if (by_fuel.size() <= t)
+  {
+    // always survive if out of weather range
+    return 1.0;
+  }
+  return static_cast<ThresholdSize>(by_fuel.at(t));
 }
 /**
  * \brief Whether or not the fire survives the conditions
