@@ -23,7 +23,7 @@ int compare_range(
 {
   logging::debug("Checking {:s}", name_fct);
   return std::transform_reduce(
-    std::execution::par,
+    // std::execution::par,
     // std::execution::par_unseq,
     // std::execution::seq,
     it.begin(),
