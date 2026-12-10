@@ -152,8 +152,6 @@ function(add_bin target_name)
   endif()
   # include file with main() for each target_name
   add_executable(${target_name} ${FILE_BIN_CPP} ${FILE_VERSION_CPP} ${FILES_TEST_CPP})
-  find_package(TBB CONFIG REQUIRED)
-  target_link_libraries(${target_name} PUBLIC TBB::tbb TBB::tbbmalloc)
   if(${target_name} MATCHES "^test_*")
     target_link_libraries(${target_name} PUBLIC lib_test_common)
     if(EXISTS ${DIR_SRC_TEST})
