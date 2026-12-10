@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 #include "../stdafx.h"
 #include "ProbabilityMap.h"
+#include "../parallel/parallel.h"
 #include "../util/TimeUtil.h"
 #include "GridMap.h"
 #include "IntensityMap.h"
@@ -73,7 +74,7 @@ void ProbabilityMap::addProbability(const IntensityMap& for_time)
   // HACK: resolve once and fail if not set already
   static const auto& settings = fs::settings::instance();
   scoped_lock lock{mutex_};
-  std::for_each(for_time.cbegin(), for_time.cend(), [this](auto&& kv) {
+  do_for_each(for_time, [this](auto&& kv) {
     const auto k = kv.first;
     const auto v = kv.second;
     all_.data[k] += 1;

@@ -2,7 +2,6 @@
 #ifndef FS_TEST_H
 #define FS_TEST_H
 #include "../../fs/log/Log.h"
-#include "../../fs/parallel/parallel.h"
 #include "../../fs/sim/ArgumentParser.h"
 #include "../../fs/unstable.h"
 namespace fs::testing
@@ -23,12 +22,20 @@ int compare_range(
 )
 {
   logging::debug("Checking {:s}", name_fct);
-  // return first non-zero value
-  return do_transform_reduce(it, 0, first_non_zero, [&](const auto& v) -> int {
-    return logging::compare_tolerance(epsilon, fct_a(v), fct_b(v), [&]() -> string {
-      return std::format("{} ({} = {})", name_fct, name_param, v);
-    });
-  });
+  return std::transform_reduce(
+    std::execution::par,
+    // std::execution::par_unseq,
+    // std::execution::seq,
+    it.begin(),
+    it.end(),
+    0,
+    first_non_zero,
+    [&](const auto& v) -> int {
+      return logging::compare_tolerance(epsilon, fct_a(v), fct_b(v), [&]() -> string {
+        return std::format("{} ({} = {})", name_fct, name_param, v);
+      });
+    }
+  );
 }
 template <logging::level LogLevel = logging::level::info, class TypeA, class TypeB>
 int compare_duff(const string name, const TypeA& a, const TypeB& b)

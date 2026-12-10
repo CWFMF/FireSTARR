@@ -3,6 +3,11 @@
 #define FS_PARALLEL_H
 #include "../stdafx.h"
 #include "Semaphore.h"
+// HACK: don't actually use __PAR__ right now since trying to refactor so TBB isn't slower
+// #define __PAR__ std::execution::par
+// #define __PAR_UNSEQ__ std::execution::par_unseq
+#define __PAR__ std::execution::seq
+#define __PAR_UNSEQ__ std::execution::seq
 namespace fs
 {
 namespace parallel
@@ -20,8 +25,8 @@ void do_for_each(T& for_list, F fct)
     // apple clang doesn't support this?
     std::execution::seq,
 #endif
-    for_list.begin(),
-    for_list.end(),
+    for_list.cbegin(),
+    for_list.cend(),
     fct
   );
 }
@@ -31,10 +36,10 @@ void do_par_each(T& for_list, F fct)
   std::for_each(
 #if !defined(__APPLE__) || !defined(__clang__)
     // apple clang doesn't support this?
-    std::execution::par_unseq,
+    __PAR_UNSEQ__,
 #endif
-    for_list.begin(),
-    for_list.end(),
+    for_list.cbegin(),
+    for_list.cend(),
     fct
   );
 }
@@ -53,7 +58,7 @@ _Tp do_transform_reduce(
   return std::transform_reduce(
 #if !defined(__APPLE__) || !defined(__clang__)
     // apple clang doesn't support this?
-    std::execution::par_unseq,
+    __PAR_UNSEQ__,
 #endif
     static_cast<_ForwardIterator>(container.begin()),
     static_cast<_ForwardIterator>(container.end()),
@@ -75,7 +80,7 @@ __OutputIterator do_transform(
   return std::transform(
 #if !defined(__APPLE__) || !defined(__clang__)
     // apple clang doesn't support this?
-    std::execution::par_unseq,
+    __PAR_UNSEQ__,
 #endif
     static_cast<_ForwardIterator>(__from.begin()),
     static_cast<_ForwardIterator>(__from.end()),
