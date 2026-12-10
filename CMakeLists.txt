@@ -160,6 +160,7 @@ function(add_bin target_name)
   endif()
   target_include_directories(${target_name} PUBLIC ${DIR_SRC} ${DIR_SRC_TEST})
   target_link_libraries(${target_name} PUBLIC fs)
+  set(CMAKE_CXX_STANDARD_LIBRARIES "-latomic")
 # FIX: wrap anything new that might be breaking windows workflow
 if(LINUX)
   if(ASAN_ARGS)
