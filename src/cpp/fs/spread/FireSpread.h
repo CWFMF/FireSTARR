@@ -28,9 +28,14 @@ public:
     const Offset offset
   ) noexcept
     // HACK: round ros again
-    : intensity_{intensity}, ros_{as_value(ros)},
-      raz_{Direction{Radians{RoundedValue{raz.asRadians()}}}},
-      offset_{as_value(RoundedValue{offset.x}), as_value(RoundedValue{offset.y})}
+    :   // int doesn't need rounding
+      intensity_{intensity},
+      // already rounded to FBPValue in SpreadInfo
+      ros_{ros},
+      // RoundedRadians can go negative but abs() <= 2*pi
+      raz_{Direction{Radians{RoundedRadians{raz.asRadians()}}}},
+      // Offsets can go negative but should be abs() <= 1 ?
+      offset_{as_value(RoundedOffset{offset.x}), as_value(RoundedOffset{offset.y})}
   { }
   ROSOffset(const ROSOffset& rhs) noexcept = default;
   ROSOffset(ROSOffset&& rhs) noexcept = default;
@@ -274,15 +279,15 @@ private:
    * \brief Time that spread is occurring
    */
   DurationSize time_{-1};
-  RoundedValue l_b_{-1};
+  FBPValue l_b_{-1};
   /**
    * \brief Head fire rate of spread (m/min)
    */
-  RoundedValue head_ros_{INVALID_ROS};
-  RoundedValue cfb_{-1};
-  RoundedValue cfc_{-1};
-  RoundedValue tfc_{-1};
-  RoundedValue sfc_{-1};
+  FBPValue head_ros_{INVALID_ROS};
+  FBPValue cfb_{-1};
+  FBPValue cfc_{-1};
+  FBPValue tfc_{-1};
+  FBPValue sfc_{-1};
   bool is_crown_{false};
 
 public:

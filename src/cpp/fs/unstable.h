@@ -117,6 +117,12 @@ template <size_t N, class T>
 // HACK: float values seem to deviate at 18 digits, but round to have MaxFloatValue not overflow
 static constexpr size_t RoundedDigits{10};
 static constexpr size_t RoundedMax{10'000};
+// Radians can go negative but should be abs() <= 2*pi ?
+static constexpr size_t RadiansDigits{13};
+static constexpr size_t RadiansMax{10};
+// Offsets can go negative but should be abs() <= 1 ?
+static constexpr size_t OffsetDigits{13};
+static constexpr size_t OffsetMax{10};
 // Can go 300k+ for S3. Don't want to use int but don't need high precision
 static constexpr size_t IntensityDigits{10};
 static constexpr size_t IntensityMax{999'999};
@@ -131,14 +137,15 @@ constexpr MathSize round_value(const MathSize value) noexcept
   const auto v = static_cast<MathSize>(i) / static_cast<MathSize>(base);
   return v;
 }
-template <size_t RoundByDigits, size_t MaxValueAtLeast>
+template <size_t RoundByDigits, size_t MaxValueAtLeast, int64_t MinimumValue = 0>
 class PreciseValue
 {
   static inline MathSize round_value(const MathSize value)
   {
     // HACK: exclude special values
-    if (!std::isfinite(value) || (std::numeric_limits<MathSize>::max() == value)
-        || (std::numeric_limits<MathSize>::min() == value))
+    if (MinimumValue >= value)
+    // if (!std::isfinite(value) || (std::numeric_limits<MathSize>::max() == value)
+    //     || (std::numeric_limits<MathSize>::min() == value))
     {
       return value;
     }
@@ -278,6 +285,10 @@ public:
   PreciseValue(const MathSize& v) noexcept : PreciseValue(v, true) { }
   constexpr operator double() const noexcept { return value; }
 };
+using FBPValue = PreciseValue<RoundedDigits, RoundedMax>;
+// radians can be negative, but want to round otherwise
+using RoundedRadians = PreciseValue<RadiansDigits, RadiansMax, std::numeric_limits<int64_t>::min()>;
+using RoundedOffset = PreciseValue<OffsetDigits, OffsetMax, std::numeric_limits<int64_t>::min()>;
 // using RoundedValue = PreciseValue<RoundedDigits, RoundedMax>;
 // // HACK: don't want RoundedIntensity to be convertible to PreciseValue
 // struct RoundedIntensity : private PreciseValue<IntensityDigits, IntensityMax>
