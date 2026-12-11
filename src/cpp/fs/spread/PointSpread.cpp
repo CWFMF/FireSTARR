@@ -82,7 +82,7 @@ DurationSize do_spread(
       {
         // done with list so don't need mutex
         auto pt_dirs = cell_pts.point_directions();
-        std::sort(__PAR__, pt_dirs.begin(), pt_dirs.end());
+        std::sort(pt_dirs.begin(), pt_dirs.end());
         for (const auto& [pt, dir] : pt_dirs)
         {
           for (const ROSOffset& r : offsets_after_duration)
