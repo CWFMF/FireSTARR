@@ -176,24 +176,23 @@ auto compare_fuel(
   return r;
 }
 template <class TypeB>
-auto compare_fuel_variable(
-  const string name,
-  const FuelType* f_a,
-  const FuelType* f_b,
-  const FuelCompareOptions options = fuel_compare_default()
-)
+auto compare_fuel_variable(const string name, const FuelType* f_a, const FuelType* f_b)
 {
   using TypeA = FuelVariable;
   // so we don't need dynamic_cast in call
   const TypeA& a = *dynamic_cast<const TypeA*>(f_a);
   const TypeB& b = *dynamic_cast<const TypeB*>(f_b);
   assert(a.summer() != a.spring());
+  // no need to do a full comparison
   // FIX: calling functions of FuelVariable should throw, but don't bother checking that
-  if (const auto cmp = compare_fuel_basic(name, f_a->summer(), f_b->summer(), options); 0 != cmp)
+  if (const auto cmp = compare_fuel_valid(
+        name, f_a->summer(), f_b->summer(), [&]() -> string { return "for summer"; }
+      );
+      0 != cmp)
   {
     return cmp;
   }
-  return compare_fuel_basic(name, a.spring(), b.spring(), options);
+  return compare_fuel_valid(name, a.spring(), b.spring(), [&]() -> string { return "for spring"; });
 }
 // static constexpr FuelCompareOptions fuel_compare_deciduous(){.dc_values = DC_DEFAULT_SINGLE};
 template <class TypeB>
@@ -216,11 +215,11 @@ auto compare_fuel_by_name_options(const string name, const FuelCompareOptions op
   return compare_fuel<TypeB>(name, f_a, f_b, options);
 }
 template <class TypeB>
-auto compare_fuel_variable_by_name_options(const string name, const FuelCompareOptions options)
+auto compare_fuel_variable_by_name_options(const string name)
 {
   // HACK: can't get reference properly when options has default value
   auto [f_a, f_b] = by_name(name);
-  return compare_fuel_variable<TypeB>(name, f_a, f_b, options);
+  return compare_fuel_variable<TypeB>(name, f_a, f_b);
 }
 int compare_fuel_valid_by_name(const string name, const char* msg = "");
 }

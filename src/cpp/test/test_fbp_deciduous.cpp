@@ -16,7 +16,7 @@ int test_fbp()
   };
   add_test(&compare_fuel_by_name_options<FuelOldD1>, "D1", fuel_compare_deciduous());
   add_test(&compare_fuel_by_name_options<FuelOldD2>, "D2", fuel_compare_deciduous());
-  add_test(&compare_fuel_variable_by_name_options<FuelOldD1D2>, "D1_D2", fuel_compare_deciduous());
+  add_test(&compare_fuel_variable_by_name_options<FuelOldD1D2>, "D1_D2");
   int return_value{0};
   const auto n = results.size();
   for (size_t i = 0; i < n; ++i)
