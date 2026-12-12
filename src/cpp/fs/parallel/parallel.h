@@ -1,0 +1,152 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+#ifndef FS_PARALLEL_H
+#define FS_PARALLEL_H
+#include "../stdafx.h"
+#include "Semaphore.h"
+// HACK: don't actually use __PAR__ right now since trying to refactor so TBB isn't slower
+// #define __PAR__ std::execution::par
+// #define __PAR_UNSEQ__ std::execution::par_unseq
+#define __PAR__ std::execution::seq
+#define __PAR_UNSEQ__ std::execution::seq
+namespace fs
+{
+namespace parallel
+{
+/**
+ * \brief Semaphore used to limit how many things run at once
+ */
+extern Semaphore task_limiter;
+}
+template <typename T, typename F>
+void do_for_each(T& for_list, F fct)
+{
+  std::for_each(
+#if !defined(__APPLE__) || !defined(__clang__)
+    // apple clang doesn't support this?
+    std::execution::seq,
+#endif
+    for_list.cbegin(),
+    for_list.cend(),
+    fct
+  );
+}
+template <typename T, typename F>
+void do_par_each(T& for_list, F fct)
+{
+  std::for_each(
+#if !defined(__APPLE__) || !defined(__clang__)
+    // apple clang doesn't support this?
+    __PAR_UNSEQ__,
+#endif
+    for_list.cbegin(),
+    for_list.cend(),
+    fct
+  );
+}
+///////////////////////////////////////////////////////////////
+// mangled version of std::transform_reduce() that calls .begin() and .end()
+template <typename _ForwardIteratorSource, class _Tp, class _BinaryOperation, class _UnaryOperation>
+_Tp do_transform_reduce(
+  const _ForwardIteratorSource& container,
+  _Tp __init,
+  _BinaryOperation __binary_op,
+  _UnaryOperation __unary_op
+)
+{
+  // to help compiler determine type
+  using _ForwardIterator = decltype(container.begin());
+  return std::transform_reduce(
+#if !defined(__APPLE__) || !defined(__clang__)
+    // apple clang doesn't support this?
+    __PAR_UNSEQ__,
+#endif
+    static_cast<_ForwardIterator>(container.begin()),
+    static_cast<_ForwardIterator>(container.end()),
+    __init,
+    __binary_op,
+    __unary_op
+  );
+}
+template <class _Tp, class _ForwardIteratorSource, class __OutputIterator, class _UnaryOperation>
+__OutputIterator do_transform(
+  _ForwardIteratorSource __from,
+  __OutputIterator __result,
+  _UnaryOperation __op
+)
+{
+  // using _Tp = decltype(*__result);
+  // to help compiler determine type
+  using _ForwardIterator = decltype(__from.begin());
+  return std::transform(
+#if !defined(__APPLE__) || !defined(__clang__)
+    // apple clang doesn't support this?
+    __PAR_UNSEQ__,
+#endif
+    static_cast<_ForwardIterator>(__from.begin()),
+    static_cast<_ForwardIterator>(__from.end()),
+    static_cast<__OutputIterator>(__result),
+    static_cast<_UnaryOperation>(__op)
+  );
+}
+template <typename M, class F>
+const M merge_maps_generic(const M& lhs, const M& rhs, F f)
+{
+  using value_type = typename M::value_type;
+  using key_type = typename M::key_type;
+  using mapped_type = typename M::mapped_type;
+  std::function<mapped_type(const mapped_type&, const mapped_type&)> fct_merge = f;
+  M out{};
+  auto it_lhs = lhs.begin();
+  auto it_rhs = rhs.begin();
+  auto end_lhs = lhs.end();
+  auto end_rhs = rhs.end();
+  while (true)
+  {
+    if (end_lhs == it_lhs)
+    {
+      while (end_rhs != it_rhs)
+      {
+        out.emplace(*it_rhs);
+        ++it_rhs;
+      }
+      break;
+    }
+    if (end_rhs == it_rhs)
+    {
+      while (end_lhs != it_lhs)
+      {
+        out.emplace(*it_lhs);
+        ++it_lhs;
+      }
+      break;
+    }
+    // at end of neither so pick lower value
+    const value_type& pair0 = *it_lhs;
+    const value_type& pair1 = *it_rhs;
+    const key_type& k0 = pair0.first;
+    const key_type& k1 = pair1.first;
+    const mapped_type& m0 = pair0.second;
+    const mapped_type& m1 = pair1.second;
+    if (k0 < k1)
+    {
+      out.emplace(pair0);
+      ++it_lhs;
+    }
+    else if (k0 > k1)
+    {
+      out.emplace(pair1);
+      ++it_rhs;
+    }
+    else
+    {
+      assert(k0 == k1);
+      const mapped_type merged = fct_merge(m0, m1);
+      out.emplace(pair<const key_type, const mapped_type>(k0, merged));
+      ++it_lhs;
+      ++it_rhs;
+    }
+  }
+  return out;
+}
+}
+#endif

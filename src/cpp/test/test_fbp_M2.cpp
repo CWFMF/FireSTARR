@@ -1,0 +1,53 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+#include "common/test.h"
+#include "fbp/common.h"
+#include "FBPOld.h"
+namespace fs::testing
+{
+int test_fbp()
+{
+  std::vector<std::future<int>> results{};
+  // HACK: keep i in here so we don't need to add it incrementing to all calls
+  size_t i = 0;
+  auto add_test = [&](const auto& fct, auto... args) {
+    // HACK: increment i in here so we don't need to add it incrementing to all calls
+    results.push_back(std::move(std::async(launch::async, fct, args...)));
+    ++i;
+  };
+  add_test(&compare_fuel_by_name<FuelOldM2<5>>, "M2_05");
+  add_test(&compare_fuel_by_name<FuelOldM2<10>>, "M2_10");
+  add_test(&compare_fuel_by_name<FuelOldM2<15>>, "M2_15");
+  add_test(&compare_fuel_by_name<FuelOldM2<20>>, "M2_20");
+  add_test(&compare_fuel_by_name<FuelOldM2<25>>, "M2_25");
+  add_test(&compare_fuel_by_name<FuelOldM2<30>>, "M2_30");
+  add_test(&compare_fuel_by_name<FuelOldM2<35>>, "M2_35");
+  add_test(&compare_fuel_by_name<FuelOldM2<40>>, "M2_40");
+  add_test(&compare_fuel_by_name<FuelOldM2<45>>, "M2_45");
+  add_test(&compare_fuel_by_name<FuelOldM2<50>>, "M2_50");
+  add_test(&compare_fuel_by_name<FuelOldM2<55>>, "M2_55");
+  add_test(&compare_fuel_by_name<FuelOldM2<60>>, "M2_60");
+  add_test(&compare_fuel_by_name<FuelOldM2<65>>, "M2_65");
+  add_test(&compare_fuel_by_name<FuelOldM2<70>>, "M2_70");
+  add_test(&compare_fuel_by_name<FuelOldM2<75>>, "M2_75");
+  add_test(&compare_fuel_by_name<FuelOldM2<80>>, "M2_80");
+  add_test(&compare_fuel_by_name<FuelOldM2<85>>, "M2_85");
+  add_test(&compare_fuel_by_name<FuelOldM2<90>>, "M2_90");
+  add_test(&compare_fuel_by_name<FuelOldM2<95>>, "M2_95");
+  add_test(&compare_fuel_by_name<FuelOldM2<0>>, "M2_00");
+  int return_value{0};
+  const auto n = results.size();
+  for (size_t i = 0; i < n; ++i)
+  {
+    const auto pct = (100.0 * static_cast<MathSize>(i)) / static_cast<MathSize>(n);
+    logging::verbose("{:05d} / {:05d} ({:03.1f}%)", i, n, pct);
+    auto& result = results[i];
+    if (auto cmp = result.get(); 0 == return_value && 0 != cmp)
+    {
+      // HACK: keep first value to return but need to wait for every future
+      return_value = cmp;
+    }
+  }
+  return return_value;
+}
+}
+int main(const int argc, const char* const argv[]) { exit(call_main(argc, argv, test_fbp)); }

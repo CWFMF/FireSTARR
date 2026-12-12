@@ -1,26 +1,25 @@
 # HACK: inherits from other file so don't need more than this?
-cmake_minimum_required(VERSION 3.13)
+cmake_minimum_required(VERSION 3.31.6)
 
 set(DIR_SRC .)
 
-set(LIB_NAME fs)
-file(GLOB FILES_CPP ${DIR_SRC}/*.cpp)
-set(FILE_UNSTABLE_CPP ${DIR_SRC}/unstable.cpp)
-add_library(${LIB_NAME} ${FILES_CPP})
+set(target_name fs)
+file(GLOB_RECURSE FILES_CPP ${DIR_SRC} *.cpp)
+add_library(${target_name} OBJECT ${FILES_CPP})
 
 if(NOT WIN32)
-    set_source_files_properties(${FILE_UNSTABLE_CPP} PROPERTIES COMPILE_FLAGS "${CMAKE_CXX_FLAGS_RELEASE}")
+  # HACK: compile math functions as Release since they have differences between Debug and Release
+  set_source_files_properties(${DIR_SRC}/unstable.cpp PROPERTIES COMPILE_FLAGS "${CMAKE_CXX_FLAGS_RELEASE}")
 endif()
 
 find_package(GeoTIFF CONFIG REQUIRED)
 find_package(TIFF REQUIRED)
 find_package(PROJ CONFIG REQUIRED)
 
-include_directories(${DIR_SRC})
 include_directories(${GEOTIFF_INCLUDE_DIR})
-target_link_libraries(${LIB_NAME} PRIVATE ${GEOTIFF_LIBRARIES})
-target_link_libraries(${LIB_NAME} PRIVATE TIFF::TIFF)
-target_link_libraries(${LIB_NAME} PRIVATE PROJ::proj)
+target_link_libraries(${target_name} PUBLIC ${GEOTIFF_LIBRARIES})
+target_link_libraries(${target_name} PUBLIC TIFF::TIFF)
+target_link_libraries(${target_name} PUBLIC PROJ::proj)
 
 find_package(GeoTIFF CONFIG REQUIRED)
 find_package(TIFF REQUIRED)
@@ -33,9 +32,5 @@ endif()
 find_package(PROJ CONFIG REQUIRED)
 # link_libraries(geotiff tiff PROJ::proj)
 if(LINUX)
-  target_link_libraries(${LIB_NAME} PRIVATE SQLite::SQLite3)
-endif()
-if(APPLE AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-  find_library(TBB_LIB tbb REQUIRED)
-  target_link_libraries(${LIB_NAME} PRIVATE ${TBB_LIB})
+  target_link_libraries(${target_name} PUBLIC SQLite::SQLite3)
 endif()
