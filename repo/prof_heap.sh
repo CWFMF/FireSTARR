@@ -37,8 +37,11 @@ HEAP_PROFILE_ALLOCATION_INTERVAL=104857600 \
   --wx /appl/firestarr/test/input/10N_50651/firestarr_10N_50651_wx.csv \
   --output_date_offsets ${dates} \
   --tz -5 \
-  --perim /appl/firestarr/test/input/10N_50651/10N_50651.tif
+  --perim /appl/firestarr/test/input/10N_50651/10N_50651.tif \
+  --raster-root /appl/firestarr/test/input/10N_50651 \
+  --no-intensity \
+  -qqq
 
 git restore settings.ini
 
-google-pprof --text /appl/firestarr/firestarr $(find profile/heap -type f | tail -n1) | head -n20
+google-pprof --text /appl/firestarr/firestarr $(find profile/heap -type f | sort) | head -n20
