@@ -15,7 +15,8 @@ if (LINUX)
     message("CLANG_TIDY = ${CLANG_TIDY}")
     message("CLANG_APPLY_REPLACEMENTS = ${CLANG_APPLY_REPLACEMENTS}")
     message("CLANG_FORMAT = ${CLANG_FORMAT}")
-    set(DIR_CLANG clang-tidy-fixes)
+    set(DIR_CLANG ${CMAKE_BINARY_DIR}/clang-tidy-fixes)
+    make_directory(${DIR_CLANG})
     if(
       "CLANG_COMPILER-NOTFOUND" STREQUAL "${CLANG_COMPILER}"
       OR "CLANG_TIDY-NOTFOUND" STREQUAL "${CLANG_TIDY}"

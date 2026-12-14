@@ -9,7 +9,6 @@
 #include "../spread/CellPoints.h"
 #include "../spread/SpreadCache.h"
 #include "../types/Location.h"
-#include "../util/TimeUtil.h"
 #include "../wx/FireWeather.h"
 #include "Model.h"
 #include "Settings.h"

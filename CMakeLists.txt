@@ -105,11 +105,6 @@ message("CMAKE_CXX_FLAGS = ${CMAKE_CXX_FLAGS}")
 
 include(cmake/Version.cmake)
 
-if(NOT ASAN_ARGS)
-  file(GLOB_RECURSE FILES_FORMAT ${DIR_SRC} *.h *.cpp)
-  include(cmake/TidyFormat.cmake)
-endif()
-
 # set compiler warnings
 if(CMAKE_QUIET_MAKEFILE)
   message("Not turning warnings on")
@@ -209,6 +204,11 @@ foreach(target_name ${FILES_TEST_ROOT_CPP})
   string(REGEX REPLACE ".*\/([^/]+)\.cpp$" "\\1" target_name "${target_name}")
   add_bin(${target_name})
 endforeach()
+
+if(NOT ASAN_ARGS)
+  file(GLOB_RECURSE FILES_FORMAT ${DIR_SRC} *.h *.cpp)
+  include(cmake/TidyFormat.cmake)
+endif()
 
 # HACK: find first copy of proj.db and copy to same directory as binary
 file(GLOB_RECURSE PROJ_DBS ${CMAKE_BINARY_DIR} proj.db)

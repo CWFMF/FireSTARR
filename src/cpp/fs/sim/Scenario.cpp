@@ -13,6 +13,7 @@
 #include "../spread/FireSpread.h"
 #include "../spread/PointSpread.h"
 #include "../types/Location.h"
+#include "../util/TimeUtil.h"
 #include "Observer.h"
 #include "Settings.h"
 namespace fs
