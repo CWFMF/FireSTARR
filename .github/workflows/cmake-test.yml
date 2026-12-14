@@ -76,18 +76,6 @@ jobs:
         fetch-tags: true
         submodules: true
 
-    - name: Install dependencies (macos gcc)
-      if: ${{ matrix.os == 'macos' && matrix.target-compiler == 'gcc' }}
-      run: |
-        brew install -q gcc proj libgeotiff libtiff curl tbb
-        GCC_VERSION=$(brew list --versions gcc | grep -oE '[0-9]+' | head -1)
-        echo "GCC_VERSION=$GCC_VERSION" >> $GITHUB_ENV
-        echo "CC=$(brew --prefix)/bin/gcc-${GCC_VERSION}" >> $GITHUB_ENV
-        echo "CXX=$(brew --prefix)/bin/g++-${GCC_VERSION}" >> $GITHUB_ENV
-        echo "BREW_PREFIX=$(brew --prefix)" >> $GITHUB_ENV
-        echo "TBB_ROOT=$(brew --prefix tbb)" >> $GITHUB_ENV
-
-
     - name: Find build tools (windows)
       if: ${{ matrix.os == 'windows' }}
       run: |
