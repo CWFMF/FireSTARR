@@ -36,7 +36,7 @@ int test_fbp_conifer()
   }
   return return_value;
 }
-}
+}   // namespace fs::testing
 int main(const int argc, const char* const argv[])
 {
   exit(call_main(argc, argv, test_fbp_conifer));

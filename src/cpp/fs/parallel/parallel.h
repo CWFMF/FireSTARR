@@ -16,7 +16,7 @@ namespace parallel
  * \brief Semaphore used to limit how many things run at once
  */
 extern Semaphore task_limiter;
-}
+}   // namespace parallel
 template <typename T, typename F>
 void do_for_each(T& for_list, F fct)
 {
@@ -148,5 +148,5 @@ const M merge_maps_generic(const M& lhs, const M& rhs, F f)
   }
   return out;
 }
-}
+}   // namespace fs
 #endif

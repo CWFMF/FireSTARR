@@ -44,4 +44,4 @@ vector<MathSize> SafeVector::getValues() const
 }
 Statistics SafeVector::getStatistics() const { return Statistics{getValues()}; }
 size_t SafeVector::size() const noexcept { return values_.size(); }
-}
+}   // namespace fs

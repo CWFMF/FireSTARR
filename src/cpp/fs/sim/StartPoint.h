@@ -53,5 +53,5 @@ public:
   //    */
   //   MathSize utc_offset_;
 };
-}
+}   // namespace fs
 #endif

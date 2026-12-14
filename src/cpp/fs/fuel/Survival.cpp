@@ -174,4 +174,4 @@ ThresholdSize Survival::survival_probability(const DurationSize time, const Fuel
     return false;
   }
 }
-}
+}   // namespace fs::survival

@@ -365,4 +365,4 @@ Environment::Environment(
   : fuel_grid_(std::move(fuel_grid)), elevation_grid_(std::move(elevation_grid)), cells_(cells),
     not_burnable_{cells_}, elevation_(elevation)
 { }
-}
+}   // namespace fs

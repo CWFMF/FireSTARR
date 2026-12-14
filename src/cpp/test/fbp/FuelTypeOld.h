@@ -122,5 +122,5 @@ private:
    */
   const Duff* duff_dmc_{nullptr};
 };
-}
+}   // namespace fs::fuelold
 #endif

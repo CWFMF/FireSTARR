@@ -175,4 +175,4 @@ MathSize StandardFuel::finalRos(
   return calculate_standard_rsc(isi, fmc);
 }
 [[nodiscard]] MathSize StandardFuel::logQ() const noexcept { return as_value(log_q_); }
-}
+}   // namespace fs::fuel

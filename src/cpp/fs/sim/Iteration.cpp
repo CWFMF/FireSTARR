@@ -55,4 +55,4 @@ void Iteration::cancel(bool show_warning) noexcept
     s->cancel(show_warning);
   }
 }
-}
+}   // namespace fs

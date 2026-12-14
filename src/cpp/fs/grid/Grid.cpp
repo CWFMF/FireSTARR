@@ -629,4 +629,4 @@ string create_file_name(
 {
   return string(dir) + string(base_name) + "." + string(extension);
 }
-}
+}   // namespace fs

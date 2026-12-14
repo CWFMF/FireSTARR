@@ -62,4 +62,4 @@ GeoTiff::GeoTiff(const string_view filename, const char* const mode)
       return gtif;
     }())
 { }
-}
+}   // namespace fs

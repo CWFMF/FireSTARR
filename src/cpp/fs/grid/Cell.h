@@ -216,5 +216,5 @@ protected:
     >= SlopeBits + SlopeShift
   );
 };
-}
+}   // namespace fs
 #endif

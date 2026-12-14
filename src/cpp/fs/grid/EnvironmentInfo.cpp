@@ -86,4 +86,4 @@ std::optional<FullCoordinates> EnvironmentInfo::findFullCoordinates(
 {
   return fuel_.validate(point);
 }
-}
+}   // namespace fs

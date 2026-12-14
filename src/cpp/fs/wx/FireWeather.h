@@ -116,5 +116,5 @@ private:
 {
   return !(lhs == rhs);
 }
-}
+}   // namespace fs
 #endif

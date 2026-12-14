@@ -206,5 +206,5 @@ static const DuffTypeOld<307, 1160, 586921, -2737, -5413, -1246> SprucePine{};
 // static const DuffTypeOld Pocosin;
 // static const DuffTypeOld SwampForest;
 // static const DuffTypeOld Flatwoods;
-}
+}   // namespace fs::duffold
 #endif

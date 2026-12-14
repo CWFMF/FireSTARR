@@ -20,4 +20,4 @@ int test_duff()
   compare_duff("SprucePine", duff::SprucePine, duffold::SprucePine);
   return 0;
 }
-}
+}   // namespace fs::testing

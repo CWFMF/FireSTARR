@@ -47,5 +47,5 @@ std::seed_seq make_seed(
   const size_t salt,
   const size_t base_salt
 );
-};
+};   // namespace fs::probability
 #endif

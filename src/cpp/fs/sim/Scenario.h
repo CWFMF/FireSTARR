@@ -486,5 +486,5 @@ protected:
    */
   survival::Survival survival_probability_;
 };
-}
+}   // namespace fs
 #endif

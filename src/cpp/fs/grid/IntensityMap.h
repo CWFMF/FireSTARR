@@ -90,5 +90,5 @@ private:
   // bitset denoting cells that can no longer burn
   BurnedData is_burned_{};
 };
-}
+}   // namespace fs
 #endif

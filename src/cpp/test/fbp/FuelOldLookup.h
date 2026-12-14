@@ -114,5 +114,5 @@ public:
 protected:
   mutable unique_ptr<FuelOldLookup> fuel_lookup_{nullptr};
 };
-}
+}   // namespace fs::fuelold
 #endif

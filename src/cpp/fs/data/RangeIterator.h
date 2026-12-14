@@ -220,5 +220,5 @@ inline auto range_int(const int start, const int end, const int step, const bool
   auto r = RangeIterator<int>(start, end, step);
   return vector<int>{r.begin(), r.end()};
 }
-}
+}   // namespace fs
 #endif

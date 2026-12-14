@@ -31,5 +31,5 @@ Isi ISIcalc(Speed wind_speed, Ffmc ffmc);
 Bui BUIcalc(Dmc dmc, Dc dc);
 Fwi FWIcalc(Isi isi, Bui bui);
 Dsr DSRcalc(const Fwi fwi) noexcept;
-}
+}   // namespace fs::fwireference
 #endif

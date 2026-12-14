@@ -181,4 +181,4 @@ string make_timestamp(const YearSize year, const DurationSize time)
   month_and_day(year, day, &month, &day_of_month);
   return std::format("{:4d}-{:02d}-{:02d} {:02d}:{:02d}", year, month, day_of_month, hour, minute);
 }
-}
+}   // namespace fs

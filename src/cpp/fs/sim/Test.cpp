@@ -468,4 +468,4 @@ int test(Settings& settings)
   }
   return 0;
 }
-}
+}   // namespace fs

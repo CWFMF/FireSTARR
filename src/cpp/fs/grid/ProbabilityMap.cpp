@@ -376,4 +376,4 @@ void ProbabilityMap::reset()
   high_.clear();
   sizes_.clear();
 }
-}
+}   // namespace fs

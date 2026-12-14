@@ -93,4 +93,4 @@ uptr<BurnedData::dtype> BurnedData::from_grid(auto& grid, auto fct)
   }
   return result;
 }
-}
+}   // namespace fs

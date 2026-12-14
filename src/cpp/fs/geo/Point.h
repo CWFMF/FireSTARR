@@ -45,7 +45,7 @@ private:
    */
   MathSize longitude_;
 };
-}
+}   // namespace fs
 template <typename T>
 concept LatLong = requires(const T& p) {
   { p.latitude() } noexcept -> std::same_as<fs::MathSize>;

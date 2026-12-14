@@ -35,12 +35,18 @@ Ffmc FFMCcalc(
   {                /*van Wagner and Pickett (1985)*/
     Rf = Ro - 0.5; /*Eq.2*/
     if (Mo <= 150.)
+    {
       Mr = Mo + 42.5 * Rf * (exp(-100. / (251. - Mo))) * (1 - exp(-6.93 / Rf)); /*Eq. 3a*/
+    }
     else
+    {
       Mr = Mo + 42.5 * Rf * (exp(-100. / (251. - Mo))) * (1 - exp(-6.93 / Rf))
          + .0015 * pow(Mo - 150., 2.) * pow(Rf, .5); /*Eq. 3b*/
+    }
     if (Mr > 250.)
+    {
       Mr = 250.;
+    }
     Mo = Mr;
   }
   Ed = 0.942 * pow(H, .679) + 11. * exp((H - 100.) / 10.)
@@ -64,7 +70,9 @@ Ffmc FFMCcalc(
       M = Ew - (Ew - Mo) * pow(10., -Kw);                          /*Eq. 9*/
     }
     else
+    {
       M = Mo;
+    }
   }
   /*Finally calculate FFMC */
   // fix precision
@@ -74,9 +82,13 @@ Ffmc FFMCcalc(
   /*Make sure 0. <= FFMC <= 101.0 */
   /*..............................*/
   if (ffmc > 101.0)
+  {
     ffmc = 101.0;
+  }
   if (ffmc <= 0.0)
+  {
     ffmc = 0.0;
+  }
   return Ffmc{ffmc};
 }
 Dmc DMCcalc(
@@ -138,34 +150,50 @@ Dmc DMCcalc(
                      : latitude <= -LATITUDE_MIDDLE ? DAY_LENGTH40_S
                                                     : DAY_LENGTH20_S)[month.index()];
   if (T >= -1.1)
+  {
     K = 1.894 * (T + 1.1) * (100. - H) * le * 0.0001;
+  }
   else
+  {
     K = 0.;
+  }
   /*Eq. 16*/
   /*Eq. 17*/
   if (Ro <= 1.5)
+  {
     Pr = Po;
+  }
   else
   {
     Re = 0.92 * Ro - 1.27;              /*Eq. 11*/
     Mo = 20. + 280.0 / exp(0.023 * Po); /*Eq. 12*/
     if (Po <= 33.)
+    {
       B = 100. / (.5 + .3 * Po); /*Eq. 13a*/
+    }
     else
     {
       if (Po <= 65.)
+      {
         B = 14. - 1.3 * log(Po); /*Eq. 13b*/
+      }
       else
+      {
         B = 6.2 * log(Po) - 17.2; /*Eq. 13c*/
+      }
     }
     Mr = Mo + 1000. * Re / (48.77 + B * Re); /*Eq. 14*/
     Pr = 43.43 * (5.6348 - log(Mr - 20.));   /*Eq. 15*/
   }
   if (Pr < 0.)
+  {
     Pr = 0.0;
+  }
   P = Pr + K;
   if (P <= 0.0)
+  {
     P = 0.0;
+  }
   return Dmc{P};
 }
 Dc DCcalc(
@@ -197,9 +225,13 @@ Dc DCcalc(
     Qr = Qo + 3.937 * Rd;        /*Eq. 20*/
     Dr = 400. * log(800. / Qr);  /*Eq. 21*/
     if (Dr > 0.)
+    {
       Do = Dr;
+    }
     else
+    {
       Do = 0.0;
+    }
   }
   // Near the equator, we just use 1.4 for all months.
   const auto lf =
@@ -209,9 +241,13 @@ Dc DCcalc(
     V = 0.36 * (T + 2.8) + lf;
   }
   else
+  {
     V = lf;
+  }
   if (V < 0.) /*Eq. 23*/
+  {
     V = .0;
+  }
   return Dc{Do + 0.5 * V};
 }
 Isi ISIcalc(Speed wind_speed, Ffmc ffmc)
@@ -240,13 +276,19 @@ Bui BUIcalc(Dmc dmc, Dc dc)
   auto D = dc.value;
   MathSize bui;
   if (P <= .4 * D)
+  {
     bui = 0.8 * P * D / (P + .4 * D);
+  }
   else
+  {
     bui = P - (1. - .8 * D / (P + .4 * D)) * (.92 + pow(.0114 * P, 1.7));
+  }
   /*Eq. 27a*/
   /*Eq. 27b*/
   if (bui <= 0.0)
+  {
     bui = 0.0;
+  }
   return Bui{bui};
 }
 Fwi FWIcalc(Isi isi, Bui bui)
@@ -260,14 +302,22 @@ Fwi FWIcalc(Isi isi, Bui bui)
   MathSize fwi;
   MathSize Fd, B;
   if (U <= 80.)
+  {
     Fd = .626 * pow(U, .809) + 2.; /*Eq. 28a*/
+  }
   else
+  {
     Fd = 1000. / (25. + 108.64 * exp(-.023 * U)); /*Eq. 28b*/
-  B = .1 * R * Fd;                                /*Eq. 29*/
+  }
+  B = .1 * R * Fd; /*Eq. 29*/
   if (B > 1.)
+  {
     fwi = exp(2.72 * pow(.434 * log(B), .647)); /*Eq. 30a*/
-  else                                          /*Eq. 30b*/
+  }
+  else /*Eq. 30b*/
+  {
     fwi = B;
+  }
   return Fwi{fwi};
 }
 Dsr DSRcalc(const Fwi fwi) noexcept
@@ -275,4 +325,4 @@ Dsr DSRcalc(const Fwi fwi) noexcept
   /*Eq. 41*/
   return Dsr{0.0272 * pow(fwi.value, 1.77)};
 }
-}
+}   // namespace fs::fwireference

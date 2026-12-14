@@ -439,5 +439,5 @@ string format_list(const auto& values)
   contents.append("}\n");
   return buffer.str();
 }
-}
+}   // namespace fs
 #endif

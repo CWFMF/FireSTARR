@@ -143,4 +143,4 @@ map<XYIdx, IntensitySize>::const_iterator IntensityMap::cbegin() const noexcept
 {
   return intensity_max_.data.cbegin();
 }
-}
+}   // namespace fs

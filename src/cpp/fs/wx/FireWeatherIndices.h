@@ -158,5 +158,5 @@ struct Dsr : public StrictType<Dsr>
   explicit Dsr(const Fwi fwi) noexcept;
 };
 MathSize ffmc_effect(const Ffmc ffmc) noexcept;
-}
+}   // namespace fs
 #endif

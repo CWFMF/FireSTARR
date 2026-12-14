@@ -117,4 +117,4 @@ BurnedMap make_burned_map(const XYIdx& location, const size_t size, const Enviro
 Perimeter::Perimeter(const XYIdx& location, const size_t size, const Environment& env)
   : Perimeter(make_burned_map(location, size, env))
 { }
-}
+}   // namespace fs

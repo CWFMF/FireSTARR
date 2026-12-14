@@ -278,5 +278,5 @@ private:
    */
   LogValue log_q_;
 };
-}
+}   // namespace fs::fuelold
 #endif

@@ -50,5 +50,5 @@ public:
 private:
   Value value;
 };
-}
+}   // namespace fs
 #endif

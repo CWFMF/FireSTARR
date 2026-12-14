@@ -117,4 +117,4 @@ DurationSize do_spread(
   points.merge(unburnable, cell_pts_out);
   return new_time;
 }
-}
+}   // namespace fs

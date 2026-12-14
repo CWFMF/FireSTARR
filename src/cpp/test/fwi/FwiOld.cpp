@@ -373,4 +373,4 @@ Dsr DSRcalc(const Fwi fwi) noexcept
   //'''/* 41 '*/
   return Dsr{0.0272 * pow(fwi.value, 1.77)};
 }
-}
+}   // namespace fs::fwiold

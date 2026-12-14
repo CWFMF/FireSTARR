@@ -50,5 +50,5 @@ public:
    */
   [[nodiscard]] size_t size() const noexcept;
 };
-}
+}   // namespace fs
 #endif

@@ -135,5 +135,5 @@ int test_rng()
   logging::info("RNG matches expected values", expected.size());
   return 0;
 }
-}
+}   // namespace fs::testing
 int main(const int argc, const char* const argv[]) { exit(call_main(argc, argv, test_rng)); }

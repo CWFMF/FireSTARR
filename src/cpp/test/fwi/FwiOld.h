@@ -32,5 +32,5 @@ Isi ISIcalc(const Speed wind_speed, const Ffmc ffmc) noexcept;
 Bui BUIcalc(const Dmc dmc, const Dc dc) noexcept;
 Fwi FWIcalc(const Isi isi, const Bui bui) noexcept;
 Dsr DSRcalc(const Fwi fwi) noexcept;
-}
+}   // namespace fs::fwiold
 #endif

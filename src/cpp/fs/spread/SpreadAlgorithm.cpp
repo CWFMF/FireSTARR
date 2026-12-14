@@ -309,4 +309,4 @@ HorizontalAdjustment horizontal_adjustment(const AspectSize slope_azimuth, const
 #endif
   return offsets;
 }
-}
+}   // namespace fs

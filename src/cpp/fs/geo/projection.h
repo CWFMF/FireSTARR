@@ -43,5 +43,5 @@ bool check_deviation(
   const Point& p,
   const MathSize max_deviation
 );
-}
+}   // namespace fs
 #endif

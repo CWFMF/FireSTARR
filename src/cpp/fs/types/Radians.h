@@ -69,5 +69,5 @@ static constexpr Degrees abs(const Degrees& degrees) { return Degrees{as_value(d
 static inline MathSize tan(const Degrees& degrees) { return tan(Radians{degrees}); };
 static inline MathSize sin(const Degrees& degrees) { return sin(Radians{degrees}); };
 static inline MathSize cos(const Degrees& degrees) { return cos(Radians{degrees}); };
-}
+}   // namespace fs
 #endif

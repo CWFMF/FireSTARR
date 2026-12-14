@@ -167,5 +167,5 @@ static constexpr Duff SprucePine{30.7, 116.0, 58.6921, -0.2737, -0.5413, -0.1246
 // static const Duff Pocosin;
 // static const Duff SwampForest;
 // static const Duff Flatwoods;
-}
+}   // namespace fs::duff
 #endif

@@ -97,4 +97,4 @@ MathSize FuelOldD2::calculateRos(const int, const FwiWeather& wx, const RoundedV
 {
   return (wx.bui().value >= 80) ? rosBasic(isi) : 0.0;
 }
-}
+}   // namespace fs::fuelold

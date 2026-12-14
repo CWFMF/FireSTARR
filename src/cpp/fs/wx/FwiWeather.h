@@ -244,5 +244,5 @@ public:
 private:
   ptr<const FwiWeatherImpl> impl_{nullptr};
 };
-}
+}   // namespace fs
 #endif

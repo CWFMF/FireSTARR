@@ -225,5 +225,5 @@ private:
   // unparsed and found settings
   std::pair<string_map<string>, string_map<string>> settings_;
 };
-}
+}   // namespace fs::settings
 #endif

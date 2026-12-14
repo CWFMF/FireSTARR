@@ -52,4 +52,4 @@ void show_debug_settings()
   std::cout << hr;
 #endif
 }
-}
+}   // namespace fs::debug

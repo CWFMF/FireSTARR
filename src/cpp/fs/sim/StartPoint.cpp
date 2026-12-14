@@ -136,4 +136,4 @@ StartPoint& StartPoint::operator=(StartPoint&& rhs) noexcept
   }
   return *this;
 }
-}
+}   // namespace fs

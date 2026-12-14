@@ -153,5 +153,5 @@ void month_and_day(
  * @return YYYY-mm-dd HH:00 time string for given time
  */
 [[nodiscard]] string make_timestamp(const YearSize year, const DurationSize time);
-}
+}   // namespace fs
 #endif

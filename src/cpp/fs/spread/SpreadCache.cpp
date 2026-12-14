@@ -42,4 +42,4 @@ const OffsetSet& SpreadCache::offsets(const SpreadKey& key) const noexcept
 {
   return spread_info_.at(key).offsets();
 }
-}
+}   // namespace fs

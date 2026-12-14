@@ -266,4 +266,4 @@ bool check_deviation(
   }
   return true;
 };
-}
+}   // namespace fs

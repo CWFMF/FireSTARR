@@ -178,5 +178,5 @@ public:
    */
   [[nodiscard]] FileList save(const string_view dir, const string_view base_name) const override;
 };
-}
+}   // namespace fs
 #endif

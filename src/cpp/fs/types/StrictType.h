@@ -21,7 +21,7 @@ static constexpr UnitType KilometresPerHour{"km/h"};
 static constexpr UnitType CompassDegrees{"degrees"};
 static constexpr UnitType CompassRadians{"radians"};
 static constexpr UnitType MillimetresAccumulated{"mm accumulated"};
-}
+}   // namespace units
 /**
  * \brief A wrapper around a ValueType to ensure correct types are used.
  */
@@ -140,5 +140,5 @@ std::ostream& operator<<(
   os << as_value(v);
   return os;
 }
-}
+}   // namespace fs
 #endif

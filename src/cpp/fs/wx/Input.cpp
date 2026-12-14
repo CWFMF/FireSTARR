@@ -83,4 +83,4 @@ FwiWeather read_weather(istringstream* iss, string* str)
     Fwi::Zero()
   };
 }
-}
+}   // namespace fs

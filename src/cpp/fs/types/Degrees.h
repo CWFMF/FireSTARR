@@ -13,5 +13,5 @@ struct Degrees : public StrictType<Degrees, units::CompassDegrees>
   { }
 };
 static constexpr Degrees INVALID_DIRECTION{std::numeric_limits<DirectionSize>::max()};
-}
+}   // namespace fs
 #endif

@@ -651,4 +651,4 @@ void Scenario::cancel(bool show_warning) noexcept
     }
   }
 }
-}
+}   // namespace fs

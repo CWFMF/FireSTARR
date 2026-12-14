@@ -38,4 +38,4 @@ CriticalSection::~CriticalSection() noexcept
     exit(logging::fatal(ex));
   }
 }
-}
+}   // namespace fs::parallel

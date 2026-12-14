@@ -14,5 +14,5 @@ static const TiffDouble TEST_XLLCORNER = 221803.990666;
 static const TiffDouble TEST_YLLCORNER = 12543955.311160;
 // Run test cases for constant weather and fuel based on given arguments.
 int test(Settings& settings);
-}
+}   // namespace fs
 #endif

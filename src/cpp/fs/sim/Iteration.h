@@ -82,5 +82,5 @@ private:
    */
   bool cancelled_ = false;
 };
-}
+}   // namespace fs
 #endif

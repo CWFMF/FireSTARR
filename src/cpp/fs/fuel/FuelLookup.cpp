@@ -671,4 +671,4 @@ LazyFuelLookup& LazyFuelLookup::operator=(const string& path) noexcept
   fuel_lookup_ = nullptr;
   return *this;
 }
-}
+}   // namespace fs::fuel

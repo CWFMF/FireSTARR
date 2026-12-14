@@ -308,5 +308,5 @@ struct FullCoordinates
  */
 using Clock = std::chrono::steady_clock;
 using namespace std::chrono_literals;
-}
+}   // namespace fs
 #endif

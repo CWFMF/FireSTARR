@@ -14,7 +14,6 @@ AllowShortFunctionsOnASingleLine: true
 # AllowShortLambdasOnASingleLine: None
 # AllowShortLoopsOnASingleLine: false
 AlwaysBreakAfterDefinitionReturnType: None
-AlwaysBreakAfterReturnType: None
 AlwaysBreakBeforeMultilineStrings: true
 # AlwaysBreakTemplateDeclarations: Yes
 BinPackArguments: false
@@ -39,6 +38,7 @@ BraceWrapping:
   SplitEmptyNamespace: true
   # BeforeLambdaBody: false
   BeforeWhile: true
+BreakAfterReturnType: Automatic
 BreakBeforeBinaryOperators: NonAssignment
 BreakBeforeBraces: Custom
 BreakBeforeInheritanceComma: true
@@ -47,7 +47,7 @@ BreakConstructorInitializers: BeforeColon
 # BreakFunctionDefinitionParameters: true
 BreakInheritanceList: BeforeColon
 BreakStringLiterals: false
-CompactNamespaces: false
+CompactNamespaces: true
 # ConstructorInitializerAllOnOneLineOrOnePerLine: false
 ContinuationIndentWidth: 2
 Cpp11BracedListStyle: true
@@ -55,11 +55,13 @@ DeriveLineEnding: false
 # EmptyLineAfterAccessModifier: Never
 # EmptyLineBeforeAccessModifier: Always
 # ExperimentalAutoDetectBinPacking: false
+FixNamespaceComments: true
 IncludeBlocks: Regroup
 # IndentCaseBlocks: true
 # IndentCaseLabels: true
 IndentWidth: 2
 # IndentWrappedFunctionNames: false
+InsertBraces: true
 InsertNewlineAtEOF: true
 InsertTrailingCommas: Wrapped
 MaxEmptyLinesToKeep: 0

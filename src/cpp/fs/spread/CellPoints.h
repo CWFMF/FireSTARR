@@ -587,5 +587,5 @@ public:
     return cell_pts;
   }
 };
-}
+}   // namespace fs
 #endif

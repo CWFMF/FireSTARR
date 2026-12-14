@@ -321,5 +321,5 @@ using OutputValue = MathSize;
 MathSize cos(const MathSize angle) noexcept;
 MathSize sin(const MathSize angle) noexcept;
 MathSize acos(const MathSize angle) noexcept;
-}
+}   // namespace fs
 #endif

@@ -740,4 +740,4 @@ vector<string>& ArgumentParser::args_expanded()
   }
   return arguments_expanded_;
 }
-}
+}   // namespace fs::settings

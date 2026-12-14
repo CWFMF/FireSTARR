@@ -94,5 +94,5 @@ private:
     GridBase&& elevation
   ) noexcept;
 };
-}
+}   // namespace fs
 #endif

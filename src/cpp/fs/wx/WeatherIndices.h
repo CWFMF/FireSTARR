@@ -133,5 +133,5 @@ struct Weather
   Precipitation prec{};
   auto operator<=>(const Weather& rhs) const = default;
 };
-}
+}   // namespace fs
 #endif

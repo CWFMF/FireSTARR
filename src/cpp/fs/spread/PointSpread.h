@@ -18,5 +18,5 @@ DurationSize do_spread(
   const DurationSize time,
   const DurationSize max_duration
 ) noexcept;
-}
+}   // namespace fs
 #endif

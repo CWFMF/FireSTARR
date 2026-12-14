@@ -187,4 +187,4 @@ Fwi check_fwi(
 #endif
   return fwi;
 }
-}
+}   // namespace fs

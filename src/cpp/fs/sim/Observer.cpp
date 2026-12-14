@@ -42,4 +42,4 @@ FileList IntensityObserver::save(const string_view dir, const string_view base_n
   // FIX: save what scenario is tracking for now, but should be converted
   return scenario_.saveIntensity(dir, base_name);
 }
-}
+}   // namespace fs

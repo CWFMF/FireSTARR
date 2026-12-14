@@ -199,4 +199,4 @@ FuelBase::FuelBase(
 }
 [[nodiscard]] const FuelType* FuelBase::summer() const noexcept { return this; }
 [[nodiscard]] const FuelType* FuelBase::spring() const noexcept { return this; }
-}
+}   // namespace fs::fuel

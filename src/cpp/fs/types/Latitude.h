@@ -13,5 +13,5 @@ struct Latitude
   Latitude operator-() const { return {-value}; }
 };
 static inline Latitude abs(const Latitude& rhs) { return {std::abs(as_value(rhs))}; }
-}
+}   // namespace fs
 #endif

@@ -45,4 +45,4 @@ void Thresholds::make_threshold(
   }
   return probabilities_.at(t);
 }
-}
+}   // namespace fs::probability

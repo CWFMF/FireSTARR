@@ -1404,5 +1404,5 @@ public:
     : FuelOldVariable<FuelOldO1A, FuelOldO1B>(code, name, true, o1a, o1b)
   { }
 };
-}
+}   // namespace fs::fuelold
 #endif

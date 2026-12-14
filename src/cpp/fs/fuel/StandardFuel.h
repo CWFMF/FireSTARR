@@ -255,5 +255,5 @@ private:
   MathSize cbh_{};
   MathSize cfl_{};
 };
-}
+}   // namespace fs::fuel
 #endif

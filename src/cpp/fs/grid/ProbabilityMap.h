@@ -255,5 +255,5 @@ private:
    */
   const shared_ptr<Perimeter> perimeter_;
 };
-}
+}   // namespace fs
 #endif

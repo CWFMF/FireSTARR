@@ -30,4 +30,4 @@ void CellPoints::insert_basic(
     // don't calculate FI/ROS/RAZ
   }
 }
-}
+}   // namespace fs

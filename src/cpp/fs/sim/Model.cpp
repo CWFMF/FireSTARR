@@ -1437,4 +1437,4 @@ void Model::outputWeather(map<size_t, FireWeather>& weather, const char* file_na
   });
 }
 #endif
-}
+}   // namespace fs

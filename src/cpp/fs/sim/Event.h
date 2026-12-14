@@ -71,5 +71,5 @@ struct Event
     return xy <=> rhs.xy;
   }
 };
-}
+}   // namespace fs
 #endif

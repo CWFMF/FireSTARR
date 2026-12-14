@@ -260,5 +260,5 @@ public:
 };
 using check_tolerance = check_by_tolerance<logging::level::fatal>;
 using compare_tolerance = check_by_tolerance<logging::level::error>;
-}
+}   // namespace fs::logging
 #endif

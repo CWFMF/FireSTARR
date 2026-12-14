@@ -661,4 +661,4 @@ FwiWeather Settings::get_weather() const
     dc.value_or(Dc::Invalid())
   };
 }
-}
+}   // namespace fs::settings

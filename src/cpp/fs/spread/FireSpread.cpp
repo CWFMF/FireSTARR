@@ -428,4 +428,4 @@ SpreadInfo::SpreadInfo(
     raz_ = fs::Direction::Invalid();
   }
 }
-}
+}   // namespace fs

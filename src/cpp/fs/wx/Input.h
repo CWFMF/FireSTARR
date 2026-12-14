@@ -17,5 +17,5 @@ FwiWeather read_fwi_weather(istringstream* iss, string* str);
  * \param str string to read into
  */
 FwiWeather read_weather(istringstream* iss, string* str);
-}
+}   // namespace fs
 #endif

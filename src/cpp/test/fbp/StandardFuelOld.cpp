@@ -50,4 +50,4 @@ MathSize calculate_ros_basic(
 {
   return a * pow(1.0 - exp(neg_b * isi), c);
 }
-}
+}   // namespace fs::fuelold

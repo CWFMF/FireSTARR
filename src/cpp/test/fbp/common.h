@@ -222,5 +222,5 @@ auto compare_fuel_variable_by_name_options(const string name)
   return compare_fuel_variable<TypeB>(name, f_a, f_b);
 }
 int compare_fuel_valid_by_name(const string name, const char* msg = "");
-}
+}   // namespace fs::testing
 #endif

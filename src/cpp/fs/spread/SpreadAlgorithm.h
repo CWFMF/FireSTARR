@@ -58,5 +58,5 @@ public:
     const RoundedValue length_to_breadth
   ) const noexcept override;
 };
-}
+}   // namespace fs
 #endif

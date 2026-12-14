@@ -249,5 +249,5 @@ private:
    */
   array<MathSize, 101> percentiles_{};
 };
-}
+}   // namespace fs
 #endif

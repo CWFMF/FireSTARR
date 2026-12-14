@@ -24,5 +24,5 @@ namespace fs
   }
   return s.substr(static_cast<size_t>(i), static_cast<size_t>(j - i + 1));
 }
-}
+}   // namespace fs
 #endif

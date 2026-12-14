@@ -49,7 +49,7 @@ public:
 };
 using OffsetSet = vector<ROSOffset>;
 class FuelType;
-}
+}   // namespace fuel
 using fs::fuel::FuelType;
 using fs::fuel::OffsetSet;
 static constexpr MathConstantSize MAX_SPREAD_ANGLE = 5.0;
@@ -302,5 +302,5 @@ private:
    */
   int nd_{-1};
 };
-}
+}   // namespace fs
 #endif

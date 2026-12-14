@@ -283,4 +283,4 @@ int value_at_int(void* const buf, const FullIdx offset)
 #endif
   return result;
 }
-}
+}   // namespace fs

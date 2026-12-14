@@ -66,5 +66,5 @@ private:
   mutable ofstream log_points_{};
   mutable ofstream log_stages_{};
 };
-};
+};   // namespace fs
 #endif

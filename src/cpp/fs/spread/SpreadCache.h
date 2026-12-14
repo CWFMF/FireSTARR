@@ -30,5 +30,5 @@ private:
    */
   SpreadCacheMap spread_info_{};
 };
-}
+}   // namespace fs
 #endif

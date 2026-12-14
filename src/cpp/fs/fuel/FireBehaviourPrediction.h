@@ -1243,5 +1243,5 @@ public:
   );
 };
 extern const array<const FuelType*, NUMBER_OF_FUELS> Fuels;
-}
+}   // namespace fs::fuel
 #endif

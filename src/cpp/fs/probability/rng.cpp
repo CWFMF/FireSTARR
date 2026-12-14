@@ -109,4 +109,4 @@ std::seed_seq make_seed(
   // 64-bit agree.
   return std::seed_seq{static_cast<uint32_t>(use_salt), static_cast<uint32_t>(d), lat, lon};
 }
-}
+}   // namespace fs::probability

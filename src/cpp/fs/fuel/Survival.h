@@ -60,5 +60,5 @@ private:
   ptr<const FireWeather> weather_{nullptr};
   SurvivalMap survival_probability_;
 };
-}
+}   // namespace fs::survival
 #endif

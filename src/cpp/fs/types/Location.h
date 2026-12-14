@@ -174,5 +174,5 @@ inline constexpr CellIndex relativeIndex(const XYIdx& src, const XYIdx& dst) noe
 {
   return src.relativeIndex(dst);
 }
-}
+}   // namespace fs
 #endif

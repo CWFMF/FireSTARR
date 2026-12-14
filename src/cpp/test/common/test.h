@@ -84,6 +84,6 @@ int call_main(const int argc, const char* const argv[], auto fct)
   fs::logging::note("Completed all tests and got code {}", result);
   return result;
 }
-}
+}   // namespace fs::testing
 using namespace fs::testing;
 #endif

@@ -142,7 +142,7 @@ int main(const int argc, const char* const argv[])
 #endif
   return result;
 }
-}
+}   // namespace fs
 // HACK: keep everything else out of std namepace
 int main(const int argc, const char* const argv[])
 {

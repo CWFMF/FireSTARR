@@ -72,5 +72,5 @@ public:
   CriticalSection& operator=(CriticalSection&& rhs) = delete;
   ~CriticalSection() noexcept;
 };
-}
+}   // namespace fs::parallel
 #endif

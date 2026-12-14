@@ -397,5 +397,5 @@ private:
    */
   MathSize longitude_;
 };
-}
+}   // namespace fs
 #endif

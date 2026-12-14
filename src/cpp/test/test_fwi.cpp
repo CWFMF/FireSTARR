@@ -233,5 +233,5 @@ int test_fwi()
   logging::note("Testing FWI calculations succeeded");
   return 0;
 }
-}
+}   // namespace fs::testing
 int main(const int argc, const char* const argv[]) { exit(call_main(argc, argv, test_fwi)); }

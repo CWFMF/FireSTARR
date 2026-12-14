@@ -12,4 +12,4 @@ namespace fs
   return exp((dmc.value - 244.72) / -43.43) + 20;
 }
 mutex FwiWeather::mutex_ = {};
-}
+}   // namespace fs

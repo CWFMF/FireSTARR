@@ -46,5 +46,5 @@ static_assert(
 );
 #endif
 #endif
-}
+}   // namespace fs
 #endif

@@ -258,5 +258,5 @@ public:
     return result;
   }
 };
-}
+}   // namespace fs
 #endif

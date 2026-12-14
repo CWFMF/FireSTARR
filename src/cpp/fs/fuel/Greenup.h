@@ -29,5 +29,5 @@ static constexpr int START_GREENING = -43;
                           : static_cast<int>(52.5042 - 1.07324 * nd);
   return max(0, min(100, curing));
 }
-}
+}   // namespace fs::fuel
 #endif

@@ -43,5 +43,5 @@ private:
   Idx height_{};
   Idx width_{};
 };
-}
+}   // namespace fs
 #endif

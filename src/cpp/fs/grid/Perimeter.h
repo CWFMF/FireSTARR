@@ -54,5 +54,5 @@ public:
 private:
   Perimeter(const BurnedMap& burned_map);
 };
-}
+}   // namespace fs
 #endif

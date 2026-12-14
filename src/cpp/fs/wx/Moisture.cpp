@@ -20,4 +20,4 @@ Ffmc moisture_to_ffmc(const MathSize m) noexcept
   return Ffmc{(59.5 * (250.0 - m) / (FFMC_MOISTURE_CONSTANT + m))};
 }
 Ffmc ffmc_from_moisture(const MathSize m) noexcept { return Ffmc(moisture_to_ffmc(m)); }
-}
+}   // namespace fs

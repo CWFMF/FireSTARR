@@ -599,5 +599,5 @@ public:
     });
   }
 };
-}
+}   // namespace fs
 #endif

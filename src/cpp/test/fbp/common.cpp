@@ -611,4 +611,4 @@ const FuelCompareOptions& fuel_compare_grass()
   static const FuelCompareOptions f{.nd_values = nd, .dc_values = DC_VALUES_GRASS};
   return f;
 }
-}
+}   // namespace fs::testing

@@ -37,5 +37,5 @@ private:
   Day last_date_{};
   vector<ThresholdSize> probabilities_{};
 };
-}
+}   // namespace fs::probability
 #endif

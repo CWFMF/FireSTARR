@@ -605,4 +605,4 @@ FwiWeather FireWeather::at(const DurationSize time) const
 #endif
   return weather_by_hour_by_day_.at(time_index(time, min_date_));
 }
-}
+}   // namespace fs

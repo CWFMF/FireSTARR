@@ -108,4 +108,4 @@ void LogPoints::log_unchecked(
   );
 }
 bool LogPoints::isLogging() const noexcept { return log_points_.is_open(); }
-}
+}   // namespace fs

@@ -30,5 +30,5 @@ private:
   TIFF* tiff_{nullptr};
   GTIF* gtif_{nullptr};
 };
-}
+}   // namespace fs
 #endif

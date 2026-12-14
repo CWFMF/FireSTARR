@@ -102,14 +102,18 @@ void make_directory_recursive(string dir) noexcept
 {
   const auto len = dir.length();
   if (dir[len - 1] == '/')
+  {
     dir[len - 1] = 0;
+  }
   for (auto p = &dir[0] + 1; *p; ++p)
+  {
     if (*p == '/')
     {
       *p = 0;
       make_directory(dir.c_str());
       *p = '/';
     }
+  }
   make_directory(dir.c_str());
 }
 UsageCount::~UsageCount() { logging::note("{:s} called {:d} times", for_what_, count_.load()); }
@@ -177,4 +181,4 @@ string toupper(string value)
   });
   return value;
 }
-}
+}   // namespace fs

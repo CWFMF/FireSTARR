@@ -186,5 +186,5 @@ private:
    */
   ElevationSize elevation_{INVALID_ELEVATION};
 };
-}
+}   // namespace fs
 #endif

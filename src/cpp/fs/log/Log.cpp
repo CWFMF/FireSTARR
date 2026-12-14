@@ -158,4 +158,4 @@ void output_no_check(const logging::level log_level, const string msg) DEBUG_NOE
     exit(fatal(ex));
   }
 }
-}
+}   // namespace fs::logging

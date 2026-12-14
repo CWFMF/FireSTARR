@@ -118,5 +118,5 @@ public:
   MainArgumentParser(const int argc, const char* const argv[]);
   Settings& parse_args() override;
 };
-}
+}   // namespace fs::settings
 #endif
