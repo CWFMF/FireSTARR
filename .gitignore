@@ -1,6 +1,6 @@
 .cache
 .vscode
-benchmark
+bench*
 cloc
 flamegraphs
 vcpkg
@@ -10,9 +10,7 @@ vcpkg
 **/version.cpp
 **/test/flamegraphs
 firestarr
-test_duff
-test_fbp
-test_fwi
+test_*
 **/*.zip
 **/*.exe
 data
@@ -22,3 +20,11 @@ proj.db
 VERSION
 !src/**
 !test/output
+perf.data*
+prof.out
+flame.html
+gmon.out
+**.out
+fs_release
+docs
+profile
