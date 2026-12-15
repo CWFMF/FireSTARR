@@ -42,13 +42,24 @@ else
   shift;
 fi
 
+ARGS=""
 OPTS=""
-while [[ "$1" =~ -D* ]]
+while [[ ! -z "$1" ]]
 do
-  OPTS="${OPTS} $1"
+  if [[ $1 == -D* ]]; then
+    OPTS="${OPTS}$1 "
+  else
+    ARGS="${ARGS}$1 "
+  fi
   shift;
 done
 echo "DAYS=${DAYS}"
+echo "ARGS=${ARGS}"
+echo "OPTS=${OPTS}"
+if [[ ! -z "$@" ]]; then
+  echo "ERROR: arguments remaining = $@"
+  exit -1
+fi
 
 # USE_TIME=
 # if [ "Release" == "${VARIANT}" ]; then
@@ -87,7 +98,8 @@ ${USE_TIME} \
     --output_date_offsets "${dates}" \
     --tz -5 \
     --raster-root "${DIR_IN}/" \
-    --perim "${FILE_PERIM}" ${@}
+    --perim "${FILE_PERIM}" \
+    ${ARGS}
 RET=$?
 RESULT=0
 if [ "0" -ne "${RET}" ]; then
