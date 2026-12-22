@@ -47,36 +47,29 @@ RUN (export \
   ) &> /tmp/march.log
 RUN (export && (g++ -mtune=native -Q --help=target || echo "Can't use -mtune=native")) &> /tmp/mtune.log
 
-# clone/bootstrap for vcpkg doesn't depend on what we're going to install
-FROM gcc-cmake AS vcpkg-bootstrap
-# vcpkg says: Environment variable VCPKG_FORCE_SYSTEM_BINARIES must be set on arm, s390x, ppc64le and riscv platforms.
+# Configure through CMake so vcpkg setup and package installation stay cached.
+FROM gcc-cmake AS vcpkg-installed
 ENV VCPKG_FORCE_SYSTEM_BINARIES=1
-ENV VCPKG_ROOT=/appl/firestarr/vcpkg
-ARG TARGETARCH
-WORKDIR /appl/firestarr
-# copy so we know correct version is bootstrapped when files change
-COPY ./vcpkg-configuration.json .
-# --branch doesn't work with sha?
-# HACK: uname doesn't work on 386 so override with ARCH=x86
-RUN git clone -v https://github.com/microsoft/vcpkg.git \
-  && cd vcpkg \
-  && git checkout $(sed -n '/baseline/{s/.*\"\([^"]*\)",$/\1/g;p}' ../vcpkg-configuration.json) \
-  && cd .. \
-  && ( \
-    ( \
-      [ "386" = "$TARGETARCH" ] \
-        && echo "Using ARCH=x86 instead of detecting" \
-        && sed -i 's/ARCH=.*/ARCH=x86/' vcpkg/scripts/bootstrap.sh \
-    ) \
-    || echo "Detecting ARCH" \
-  ) \
-  && vcpkg/bootstrap-vcpkg.sh -disableMetrics
-
-# install packages so they stay if nothing changes with vcpkg*.json
-FROM vcpkg-bootstrap AS vcpkg-installed
 WORKDIR /appl/firestarr
 RUN --mount=type=bind,source=./vcpkg.json,target=./vcpkg.json \
-  vcpkg/vcpkg install
+    --mount=type=bind,source=./vcpkg-configuration.json,target=./vcpkg-configuration.json \
+    --mount=type=bind,rw=true,source=./.env,target=./.env \
+    --mount=type=bind,source=./cmake,target=./cmake \
+    --mount=type=bind,source=./CMakeLists.txt,target=./CMakeLists.txt \
+    --mount=type=bind,source=./CMakePresets.json,target=./CMakePresets.json \
+    --mount=type=bind,source=./.clang-format,target=./.clang-format \
+    --mount=type=bind,source=./.clang-tidy,target=./.clang-tidy \
+    --mount=type=bind,source=./.git,target=./.git \
+    --mount=type=bind,source=./src/cpp,target=./src/cpp \
+    --mount=type=bind,source=./test/data,target=./test/data \
+    --mount=type=bind,source=./test/input,target=./test/input \
+    --mount=type=bind,rw=true,source=./test/output,target=./test/output \
+    --mount=type=bind,source=./fuel.lut,target=./fuel.lut \
+    --mount=type=bind,source=./settings.ini,target=./settings.ini \
+    --mount=type=bind,source=./README.md,target=./README.md \
+    --mount=type=bind,source=./ORIGIN.md,target=./ORIGIN.md \
+    --mount=type=bind,source=./LICENSE,target=./LICENSE \
+    cmake --preset Release
 
 # build and test
 FROM vcpkg-installed AS firestarr-build

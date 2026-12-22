@@ -63,8 +63,7 @@ jobs:
       BUILD_SETUP: ""
       # HACK: -static makes windows work right now
       VCPKG_TARGET_TRIPLET: ${{ matrix.target-cpu }}-${{ matrix.target-os }}${{ case ( matrix.os == 'windows', '-static', '' ) }}
-      VCPKG_DISABLE_METRICS: true
-      VCPKG_ROOT: ${{ github.workspace }}/vcpkg
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/vcpkg-binary-cache
       ARCHIVE_FORMAT: ${{ case( matrix.os == 'windows', '.zip', '.tar.gz' ) }}
       RELEASE_ARCHIVE: firestarr-${{ matrix.os }}-${{ matrix.target-cpu}}-${{ matrix.target-compiler }}-${{ matrix.variant }}
       BINARY: firestarr${{ case( matrix.os == 'windows', '.exe', '' ) }}
@@ -75,6 +74,10 @@ jobs:
         fetch-depth: 0
         fetch-tags: true
         submodules: true
+
+    - name: Make vcpkg binary cache directory
+      run: |
+        mkdir -p ${{ github.workspace }}/vcpkg-binary-cache
 
     - name: Find build tools (windows)
       if: ${{ matrix.os == 'windows' }}
@@ -96,16 +99,6 @@ jobs:
         foreach ($v in $vars) {
           Add-Content -Path ${env:GITHUB_ENV} -Value "$v"
         }
-
-    - uses: friendlyanon/setup-vcpkg@v1
-      with:
-        committish: 2025.12.12
-        # getting a warning when cache exists, so just save/restore ourselves
-        cache: false
-
-    - name: Check VCPKG_DEFAULT_BINARY_CACHE
-      run: |
-        echo "VCPKG_DEFAULT_BINARY_CACHE = $VCPKG_DEFAULT_BINARY_CACHE"
 
     - uses: actions/cache@v5
       with:

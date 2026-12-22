@@ -44,21 +44,8 @@ echo Set ASAN_ARGS=${ASAN_ARGS}
 echo Set TARGET=${TARGET}
 echo "${@}"
 
-# setup vcpkg
 set -e
 pushd "${DIR_ROOT}"
-export VCPKG_ROOT=$(realpath .)/vcpkg
-export PATH=$VCPKG_ROOT:$PATH
-export VCPKG_DISABLE_METRICS=1
-export VCPKG_INSTALLED_DIR=$VCPKG_ROOT/installed
-if [ ! -d "${VCPKG_ROOT}/vcpkg" ]; then
-  git clone -v https://github.com/microsoft/vcpkg.git \
-  && cd vcpkg \
-  && git checkout $(sed -n '/baseline/{s/.*\"\([^"]*\)",$/\1/g;p}' ../vcpkg-configuration.json) \
-  && cd .. \
-  && vcpkg/bootstrap-vcpkg.sh -disableMetrics
-fi
-# sudo apt-get install pkg-config
 set -x
 cmake --preset ${VARIANT} --no-warn-unused-cli ${ASAN_ARGS} ${@} \
   && cmake --build --parallel --preset ${VARIANT} ${CLEAN_FIRST} --target ${TARGET} --

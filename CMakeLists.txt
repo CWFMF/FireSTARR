@@ -35,6 +35,50 @@ message("VCPKG_DEFAULT_TRIPLET = ${VCPKG_DEFAULT_TRIPLET}")
 set(VCPKG_CRT_LINKAGE dynamic)
 set(VCPKG_LIBRARY_LINKAGE dynamic)
 set(VCPKG_BUILD_TYPE release)
+set(ENV{VCPKG_ROOT} "${VCPKG_ROOT}")
+set(ENV{VCPKG_DISABLE_METRICS} 1)
+set(ENV{VCPKG_INSTALLED_DIR} "${VCPKG_ROOT}/installed")
+
+if(NOT EXISTS "${VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake")
+  find_package(Git REQUIRED)
+  file(READ "${CMAKE_CURRENT_SOURCE_DIR}/vcpkg-configuration.json" VCPKG_CONFIGURATION)
+  string(JSON VCPKG_BASELINE ERROR_VARIABLE VCPKG_JSON_ERROR GET
+    "${VCPKG_CONFIGURATION}" default-registry baseline
+  )
+  if(VCPKG_JSON_ERROR)
+    message(FATAL_ERROR "Unable to read vcpkg baseline: ${VCPKG_JSON_ERROR}")
+  endif()
+  file(MAKE_DIRECTORY "${VCPKG_ROOT}")
+  execute_process(
+    COMMAND "${GIT_EXECUTABLE}" clone --quiet https://github.com/microsoft/vcpkg.git "${VCPKG_ROOT}"
+    RESULT_VARIABLE VCPKG_CLONE_RESULT
+  )
+  if(NOT VCPKG_CLONE_RESULT EQUAL 0)
+    message(FATAL_ERROR "Failed to clone vcpkg into ${VCPKG_ROOT}")
+  endif()
+  execute_process(
+    COMMAND "${GIT_EXECUTABLE}" checkout --quiet "${VCPKG_BASELINE}"
+    WORKING_DIRECTORY "${VCPKG_ROOT}"
+    RESULT_VARIABLE VCPKG_CHECKOUT_RESULT
+  )
+  if(NOT VCPKG_CHECKOUT_RESULT EQUAL 0)
+    message(FATAL_ERROR "Failed to checkout vcpkg baseline ${VCPKG_BASELINE}")
+  endif()
+  if(WIN32)
+    set(VCPKG_BOOTSTRAP_COMMAND cmd /c "${VCPKG_ROOT}/bootstrap-vcpkg.bat" -disableMetrics)
+  else()
+    set(VCPKG_BOOTSTRAP_COMMAND "${VCPKG_ROOT}/bootstrap-vcpkg.sh" -disableMetrics)
+  endif()
+  execute_process(
+    COMMAND ${VCPKG_BOOTSTRAP_COMMAND}
+    WORKING_DIRECTORY "${VCPKG_ROOT}"
+    RESULT_VARIABLE VCPKG_BOOTSTRAP_RESULT
+  )
+  if(NOT VCPKG_BOOTSTRAP_RESULT EQUAL 0)
+    message(FATAL_ERROR "Failed to bootstrap vcpkg")
+  endif()
+endif()
+
 set(CMAKE_TOOLCHAIN_FILE "${VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
   CACHE STRING "Vcpkg toolchain file")
 
@@ -131,7 +175,9 @@ add_subdirectory(${DIR_SRC_TEST_ROOT}/fwi)
 function(add_bin target_name)
   message("Adding binary for ${target_name}")
   # HACK: put actual tests in test folder but use same function for main binary
-  if(${target_name} MATCHES "^test_*")
+  set(is_test FALSE)
+  if(target_name MATCHES "^test_")
+    set(is_test TRUE)
     # use front of file name to determine files to include
     string(REGEX REPLACE "^test_([^_]*).*$" "\\1" bin_root "${target_name}")
     set(DIR_SRC_TEST ${DIR_SRC_TEST_ROOT}/${bin_root})
@@ -147,7 +193,7 @@ function(add_bin target_name)
   endif()
   # include file with main() for each target_name
   add_executable(${target_name} ${FILE_BIN_CPP} ${FILE_VERSION_CPP} ${FILES_TEST_CPP})
-  if(${target_name} MATCHES "^test_*")
+  if(is_test)
     target_link_libraries(${target_name} PUBLIC lib_test_common)
     if(EXISTS ${DIR_SRC_TEST})
       target_link_libraries(${target_name} PUBLIC lib_test_${bin_root})
