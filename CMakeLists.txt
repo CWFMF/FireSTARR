@@ -256,9 +256,10 @@ if(NOT ASAN_ARGS)
   include(cmake/TidyFormat.cmake)
 endif()
 
-# HACK: find first copy of proj.db and copy to same directory as binary
-file(GLOB_RECURSE PROJ_DBS ${CMAKE_BINARY_DIR} proj.db)
-list(GET PROJ_DBS 0 PROJ_DB)
+set(PROJ_DB "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/share/proj/proj.db")
+if(NOT EXISTS "${PROJ_DB}")
+  message(FATAL_ERROR "PROJ database not found: ${PROJ_DB}")
+endif()
 message("proj.db path is ${PROJ_DB}")
 add_custom_command(
   TARGET ${PROJECT_NAME}
