@@ -20,17 +20,11 @@ endif()
 if(NOT VCPKG_ROOT)
   set(VCPKG_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/vcpkg")
 endif()
-# if(NOT VCPKG_DEFAULT_TRIPLET)
-#   set(VCPKG_DEFAULT_TRIPLET $ENV{VCPKG_DEFAULT_TRIPLET})
-# endif()
 message("VCPKG_TARGET_TRIPLET = ${VCPKG_TARGET_TRIPLET}")
 if(NOT VCPKG_TARGET_TRIPLET)
   set(VCPKG_TARGET_TRIPLET $ENV{VCPKG_TARGET_TRIPLET})
 endif()
 message("VCPKG_TARGET_TRIPLET = ${VCPKG_TARGET_TRIPLET}")
-# if(NOT VCPKG_TARGET_TRIPLET)
-#   set(VCPKG_TARGET_TRIPLET ${VCPKG_DEFAULT_TRIPLET})
-# endif()
 message("VCPKG_DEFAULT_TRIPLET = ${VCPKG_DEFAULT_TRIPLET}")
 set(VCPKG_CRT_LINKAGE dynamic)
 set(VCPKG_LIBRARY_LINKAGE dynamic)
@@ -85,15 +79,6 @@ set(CMAKE_TOOLCHAIN_FILE "${VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
 if(WIN32)
   set(CMAKE_FIND_LIBRARY_SUFFIXES ".lib")
 
-#   # Enable Hot Reload for MSVC compilers if supported.
-#   if(POLICY CMP0141)
-#     cmake_policy(SET CMP0141 NEW)
-#     string(CONCAT MSVC_OPTIONS "$<IF:$<AND:$<C_COMPILER_ID:MSVC>,$<CXX_COMPILER_ID:MSVC>>"
-#            ",$<$<CONFIG:Debug,RelWithDebInfo>:EditAndContinue>,"
-#            "$<$<CONFIG:Debug,RelWithDebInfo>:ProgramDatabase>>")
-#     set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT
-#         ${MSVC_OPTIONS})
-#   endif()
 endif()
 
 message("CMAKE_CURRENT_SOURCE_DIR = ${CMAKE_CURRENT_SOURCE_DIR}")
@@ -140,7 +125,6 @@ else()
     "$<$<CONFIG:Debug>:-O0;>")
   # FIX: disable to avoid for now:
   #   clang++: warning: -ltcmalloc: 'linker' input unused [-Wunused-command-line-argument]
-  # add_compile_options("$<$<CONFIG:Debug,RelWithDebInfo>:-ltcmalloc;>")
   add_compile_options(
     "$<$<CONFIG:Debug,RelWithDebInfo>:-g;-fno-omit-frame-pointer;>")
   include(cmake/ASAN.cmake)
@@ -160,8 +144,6 @@ endif()
 if (WIN32)
   add_compile_options(/permissive- /EHsc /fp:strict)
   add_link_options(/NODEFAULTLIB:MSVCRT)
-# else()
-#   list(APPEND CMAKE_MODULE_PATH "/usr/lib/x86_64-linux-gnu/cmake")
 endif()
 
 enable_testing()
@@ -181,9 +163,6 @@ function(add_bin target_name)
     # use front of file name to determine files to include
     string(REGEX REPLACE "^test_([^_]*).*$" "\\1" bin_root "${target_name}")
     set(DIR_SRC_TEST ${DIR_SRC_TEST_ROOT}/${bin_root})
-    # file(GLOB FILES_TEST_CPP ${DIR_SRC_TEST}/*.cpp)
-    # # include test folder for common code
-    # file(GLOB FILES_TEST_COMMON_CPP ${DIR_SRC_TEST_COMMON}/*.cpp)
     set(FILE_BIN_CPP ${DIR_SRC_TEST_ROOT}/${target_name}.cpp)
     set(FILES_TEST_CPP ${FILES_TEST_CPP} ${FILES_TEST_COMMON_CPP})
     message("FILES_TEST_CPP=${FILES_TEST_CPP}")
