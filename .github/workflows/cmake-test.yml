@@ -98,7 +98,6 @@ jobs:
       - name: Download all artifacts
         uses: actions/download-artifact@v8
         with:
-          pattern: release-archive-*
           skip-decompress: true
 
       - name: List artifacts
@@ -119,8 +118,8 @@ jobs:
           prerelease: ${{ env.IS_PRERELEASE }}
           generate_release_notes: true
           files: |
-            ./release-archive-firestarr*/*.tar.gz
-            ./release-archive-firestarr*/*.zip
+            ./firestarr*/*.tar.gz
+            ./firestarr*/*.zip
 
   compare:
     needs: [cmake-test, cmake-test-macos]
