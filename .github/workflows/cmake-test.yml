@@ -12,18 +12,14 @@ on:
 jobs:
   cmake-test:
     runs-on: ${{ matrix.os }}-${{ matrix.os-version }}${{ case( matrix.os != 'macos' && matrix.target-cpu == 'arm64', '-arm', '' ) }}
-    continue-on-error: ${{ 'macos' == matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [macos, ubuntu]
+        os: [ubuntu]
         compiler: [clang++, g++]
         target-cpu: [arm64, x64]
         variant: [Release]
         include:
-          - os: macos
-            os-version: 26
-            platform: osx
           # HACK: latest doesn't work with -arm
           - os: ubuntu
             os-version: 24.04
@@ -34,9 +30,6 @@ jobs:
             os-version: 2025-vs2026
             platform: windows
             variant: Release
-        exclude:
-          - os: macos
-            target-cpu: x64
     steps:
     - uses: actions/checkout@v6
       with:
@@ -52,9 +45,32 @@ jobs:
         target_cpu: ${{ matrix.target-cpu }}
         variant: ${{ matrix.variant }}
 
+  cmake-test-macos:
+    runs-on: macos-26
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [clang++, g++]
+        variant: [Release]
+    steps:
+    - uses: actions/checkout@v6
+      with:
+        fetch-depth: 0
+        fetch-tags: true
+        submodules: true
+
+    - name: CMake build and tests
+      uses: ./.github/actions/cmake-test
+      with:
+        platform: osx
+        compiler: ${{ matrix.compiler }}
+        target_cpu: arm64
+        variant: ${{ matrix.variant }}
+
   build-release:
-    if: ${{ startsWith(github.ref, 'refs/tags/v') || contains('["main", "dev", "unstable"]', github.ref_name) }}
-    needs: [cmake-test]
+    if: ${{ always() && needs.cmake-test.result == 'success' && (startsWith(github.ref, 'refs/tags/v') || contains('["main", "dev", "unstable"]', github.ref_name)) }}
+    needs: [cmake-test, cmake-test-macos]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -107,7 +123,8 @@ jobs:
             ./firestarr*/*.zip
 
   compare:
-    needs: [cmake-test]
+    needs: [cmake-test, cmake-test-macos]
+    if: ${{ always() && needs.cmake-test.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
