@@ -5,7 +5,7 @@ alias gd='git diff'
 alias gap='git add -p'
 alias vg='valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes --verbose'
 alias gbl='git branch --list --sort=-committerdate'
-alias ga='git apply $(find ./patches | sort | tail -n1)'
+alias ga='git apply $(find ./patches -type f -name "*.diff" | sort | tail -n1)'
 
 alias tc='./test_cloc.sh'
 alias fcc='./fcc.sh'
